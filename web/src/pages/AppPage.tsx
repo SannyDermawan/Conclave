@@ -6,6 +6,7 @@ import { Header } from "../components/Header";
 import { CheckIcon, CrossIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
 import { Smoke } from "../components/Smoke";
 import { ReplayView } from "../components/ReplayView";
+import { LiveView } from "../components/LiveView";
 import { useSearchParams } from "react-router-dom";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
 import {
@@ -24,15 +25,17 @@ import {
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-type Mode = "replay" | "preview";
+type Mode = "replay" | "live" | "preview";
 const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "replay", label: "Replay", hint: "Real run on BSC testnet" },
+  { id: "live", label: "Live", hint: "Your wallet, testnet" },
   { id: "preview", label: "Preview", hint: "Try it, simulated" },
 ];
 
 export default function AppPage() {
   const [params, setParams] = useSearchParams();
-  const mode: Mode = params.get("mode") === "preview" ? "preview" : "replay";
+  const asked = params.get("mode");
+  const mode: Mode = asked === "preview" || asked === "live" ? asked : "replay";
   return (
     <>
       <Header variant="app" />
@@ -50,11 +53,11 @@ export default function AppPage() {
               }`}
             >
               <span className="block text-[14px] leading-[20px]">{m.label}</span>
-              <span className="block text-[12px] leading-[16px] text-text-3">{m.hint}</span>
+              <span className="hidden text-[12px] leading-[16px] text-text-3 sm:block">{m.hint}</span>
             </button>
           ))}
         </div>
-        {mode === "replay" ? <ReplayView /> : <PreviewView />}
+        {mode === "replay" ? <ReplayView /> : mode === "live" ? <LiveView /> : <PreviewView />}
       </main>
     </>
   );

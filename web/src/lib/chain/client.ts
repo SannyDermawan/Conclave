@@ -12,6 +12,14 @@ export type Ctx = {
   publicClient: PublicClient;
   walletClient: WalletClient<Transport, Chain, Account>;
   sdk: ZamaSDK;
+  /** Called once a transaction is signed and sent, before it is mined. */
+  onSent?: (hash: Hex) => void;
+};
+
+/** Zama's confidential USDC mock on BSC testnet and its public ERC-20 underlying (open mint, test only). */
+export const BSC_TESTNET_TOKENS = {
+  cusdc: "0xbD875FBC6048461f703691793049Da082CeF9e78" as Address,
+  usdc: "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as Address,
 };
 
 export const STAGES = ["none", "voting", "decrypting", "executed", "rejected"] as const;
@@ -40,10 +48,37 @@ const erc7984Abi = [
     inputs: [{ name: "account", type: "address" }],
     outputs: [{ name: "", type: "bytes32" }],
   },
+  {
+    type: "function",
+    name: "confidentialTransfer",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "to", type: "address" },
+      { name: "encryptedAmount", type: "bytes32" },
+      { name: "inputProof", type: "bytes" },
+    ],
+    outputs: [{ name: "", type: "bytes32" }],
+  },
+  {
+    type: "function",
+    name: "wrap",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "to", type: "address" },
+      { name: "amount", type: "uint256" },
+    ],
+    outputs: [],
+  },
+] as const;
+
+const usdcMockAbi = [
+  { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
+  { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ name: "", type: "bool" }] },
 ] as const;
 
 async function send(ctx: Ctx, request: Parameters<WalletClient<Transport, Chain, Account>["writeContract"]>[0]) {
   const hash = await ctx.walletClient.writeContract(request);
+  ctx.onSent?.(hash);
   const receipt = await ctx.publicClient.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`Transaction ${hash} reverted`);
   return receipt;
@@ -201,4 +236,43 @@ export async function revealBalance(ctx: Ctx, conclave: Address, token: Address)
   if (handle === ZERO_HANDLE) return 0n;
   const values = await decryptForMe(ctx, [{ handle, contract: token }]);
   return values[handle] as bigint;
+}
+
+/** Mints public test USDC from Zama's mock and wraps it into confidential cUSDC for the caller. Wrapping is public. */
+export async function getTestCusdc(ctx: Ctx, amount: bigint) {
+  const me = ctx.walletClient.account.address;
+  const { usdc, cusdc } = BSC_TESTNET_TOKENS;
+  await send(ctx, { address: usdc, abi: usdcMockAbi, functionName: "mint", args: [me, amount] } as never);
+  await send(ctx, { address: usdc, abi: usdcMockAbi, functionName: "approve", args: [cusdc, amount] } as never);
+  const receipt = await send(ctx, { address: cusdc, abi: erc7984Abi, functionName: "wrap", args: [me, amount] } as never);
+  return { hash: receipt.transactionHash };
+}
+
+/** Sends cUSDC to the council with the amount encrypted in the browser. */
+export async function fundTreasury(ctx: Ctx, token: Address, conclave: Address, amount: bigint) {
+  const { encryptedValues, inputProof } = await ctx.sdk.encrypt({
+    values: [{ type: "euint64", value: amount }],
+    contractAddress: token,
+    userAddress: ctx.walletClient.account.address,
+  });
+  const receipt = await send(ctx, {
+    address: token,
+    abi: erc7984Abi,
+    functionName: "confidentialTransfer",
+    args: [conclave, encryptedValues[0], inputProof],
+  } as never);
+  return { hash: receipt.transactionHash };
+}
+
+/** The caller's own cUSDC balance, decrypted for them only. Zero handle means no balance yet. */
+export async function myTokenBalance(ctx: Ctx, token: Address) {
+  const me = ctx.walletClient.account.address;
+  const handle = (await ctx.publicClient.readContract({ address: token, abi: erc7984Abi, functionName: "confidentialBalanceOf", args: [me] })) as Hex;
+  if (handle === ZERO_HANDLE) return 0n;
+  const clear = await ctx.sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress: token }]);
+  return BigInt(clear[handle] as bigint);
+}
+
+export async function hasVoted(client: PublicClient, conclave: Address, id: bigint, signer: Address) {
+  return (await client.readContract({ address: conclave, abi: conclaveAbi, functionName: "hasVoted", args: [id, signer] } as never)) as boolean;
 }
