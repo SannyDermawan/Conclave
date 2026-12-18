@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
 import { FlowWindow } from "../components/FlowWindow";
+import { HeroBallotBox, HeroCards, HeroReceipt } from "../components/HeroVariants";
 import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
@@ -113,11 +114,20 @@ function HeroWindow() {
         transition={{ duration: 2.2, ease: EASE, delay: 0.25 }}
       >
         <div className="flow-window">
-          <FlowWindow />
+          <HeroPick />
         </div>
       </motion.div>
     </div>
   );
+}
+
+/** Hero window options under review: ?hero=a (ballot box), b (receipt), c (cards). */
+function HeroPick() {
+  const pick = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("hero");
+  if (pick === "a") return <HeroBallotBox />;
+  if (pick === "b") return <HeroReceipt />;
+  if (pick === "c") return <HeroCards />;
+  return <FlowWindow />;
 }
 
 /* ------------------------------------------------------------------ Feature rows */
