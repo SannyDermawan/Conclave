@@ -212,10 +212,10 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
               <GitHubIcon width={20} height={20} />
             </a>
             <Link
-              to={variant === "landing" ? "/app" : "/app?mode=replay"}
+              to="/app"
               className="group flex items-center gap-2 rounded-full bg-text-1 py-1.5 pl-4 pr-1.5 text-[13.5px] font-medium text-black transition hover:-translate-y-px hover:shadow-[0_0_24px_color-mix(in_srgb,var(--color-accent)_35%,transparent)]"
             >
-              {variant === "landing" ? "Open app" : "Replay"}
+              Try it live
               <span className="grid h-6 w-6 place-items-center rounded-full bg-black text-text-1 transition-transform group-hover:translate-x-0.5">
                 <ArrowIcon className="h-3 w-3" />
               </span>

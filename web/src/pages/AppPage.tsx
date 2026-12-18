@@ -7,48 +7,46 @@ import { CheckIcon, CrossIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../compon
 import { Smoke } from "../components/Smoke";
 import { ReplayView } from "../components/ReplayView";
 import { LiveView } from "../components/LiveView";
+import { QuickRun } from "../components/QuickRun";
 import { useSearchParams } from "react-router-dom";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
-import {
-  close,
-  createCouncil,
-  finalize,
-  formatAmount,
-  parseAmount,
-  propose,
-  vote,
-  votedCount,
-  type Choice,
-  type Council,
-  type Proposal,
-} from "../lib/council";
+import { close, createCouncil, finalize, formatAmount, parseAmount, propose, vote, votedCount, type Choice, type Council, type Proposal } from "../lib/council";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-type Mode = "replay" | "live" | "preview";
+type Mode = "live" | "council" | "replay" | "preview";
 const MODES: { id: Mode; label: string; hint: string }[] = [
-  { id: "replay", label: "Replay", hint: "Real run on BSC testnet" },
-  { id: "live", label: "Live", hint: "Your wallet, testnet" },
-  { id: "preview", label: "Preview", hint: "Try it, simulated" },
+  { id: "live", label: "Try it live", hint: "Your wallet, about 3 minutes" },
+  { id: "council", label: "Your councils", hint: "Create or open one" },
+  { id: "replay", label: "Recorded run", hint: "Watch, no wallet" },
+  { id: "preview", label: "Preview", hint: "Simulated, no wallet" },
 ];
 
 export default function AppPage() {
   const [params, setParams] = useSearchParams();
   const asked = params.get("mode");
-  const mode: Mode = asked === "preview" || asked === "live" ? asked : "replay";
+  const mode: Mode = asked === "preview" || asked === "replay" || asked === "council" ? asked : "live";
+  const go = (m: Mode) => {
+    setParams(m === "live" ? {} : { mode: m }, { replace: true });
+    window.scrollTo({ top: 0 });
+  };
   return (
     <>
       <Header variant="app" />
       <main id="main" className="container-x pb-24 pt-6 md:pt-10">
-        <div role="tablist" aria-label="Mode" className="mb-8 inline-flex rounded-[14px] border border-line bg-surface-1 p-1">
+        <div
+          role="tablist"
+          aria-label="Mode"
+          className="mb-8 flex max-w-full overflow-x-auto rounded-[14px] border border-line bg-surface-1 p-1 sm:inline-flex"
+        >
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
               role="tab"
               aria-selected={mode === m.id}
-              onClick={() => setParams(m.id === "replay" ? {} : { mode: m.id }, { replace: true })}
-              className={`rounded-[10px] px-4 py-2 text-left transition-colors duration-150 ${
+              onClick={() => go(m.id)}
+              className={`shrink-0 rounded-[10px] px-4 py-2 text-left transition-colors duration-150 ${
                 mode === m.id ? "bg-surface-3 text-text-1" : "text-text-2 hover:text-text-1"
               }`}
             >
@@ -57,7 +55,15 @@ export default function AppPage() {
             </button>
           ))}
         </div>
-        {mode === "replay" ? <ReplayView /> : mode === "live" ? <LiveView /> : <PreviewView />}
+        {mode === "live" ? (
+          <QuickRun onReplay={() => go("replay")} onPreview={() => go("preview")} onOwn={() => go("council")} />
+        ) : mode === "council" ? (
+          <LiveView />
+        ) : mode === "replay" ? (
+          <ReplayView />
+        ) : (
+          <PreviewView />
+        )}
       </main>
     </>
   );
@@ -99,7 +105,7 @@ function useSimulatedTx() {
       window.setTimeout(() => {
         onDone();
         setStatus("confirmed");
-      }, steps.length * 450),
+      }, steps.length * 450)
     );
   };
   return { status, label, run, busy: status !== null && status !== "confirmed" && status !== "failed" };
@@ -124,9 +130,7 @@ function PreviewView() {
             <div className="flex items-center gap-2">
               <span className="tag-box">preview / simulated, nothing sent on chain</span>
             </div>
-            <h1 className="app-title mt-4">
-              {council.name}
-            </h1>
+            <h1 className="app-title mt-4">{council.name}</h1>
             <p className="mt-1 text-[15px] text-text-2">
               {council.threshold} of {council.signers.length} signers must approve · cUSDC
             </p>
@@ -228,15 +232,11 @@ function PreviewView() {
               busy={tx.busy}
               onVote={(choice) =>
                 tx.run(`${me.name} votes on #${proposal.id}`, ["encrypting", "waiting", "sent"], () =>
-                  setCouncil((c) => vote(c, proposal.id, actingAs, choice)),
+                  setCouncil((c) => vote(c, proposal.id, actingAs, choice))
                 )
               }
-              onClose={() =>
-                tx.run(`Count #${proposal.id}`, ["waiting", "sent"], () => setCouncil((c) => close(c, proposal.id)))
-              }
-              onFinalize={() =>
-                tx.run(`Finalize #${proposal.id}`, ["decrypting", "waiting", "sent"], () => setCouncil((c) => finalize(c, proposal.id)))
-              }
+              onClose={() => tx.run(`Count #${proposal.id}`, ["waiting", "sent"], () => setCouncil((c) => close(c, proposal.id)))}
+              onFinalize={() => tx.run(`Finalize #${proposal.id}`, ["decrypting", "waiting", "sent"], () => setCouncil((c) => finalize(c, proposal.id)))}
             />
           </div>
         </div>
@@ -265,7 +265,15 @@ function PreviewView() {
 
 function StageChip({ p }: { p: Proposal }) {
   const text =
-    p.stage === "voting" ? "Voting" : p.stage === "decrypting" ? "Counted" : p.stage === "executed" ? "Approved" : p.stage === "rejected" ? "Rejected" : "Counting";
+    p.stage === "voting"
+      ? "Voting"
+      : p.stage === "decrypting"
+      ? "Counted"
+      : p.stage === "executed"
+      ? "Approved"
+      : p.stage === "rejected"
+      ? "Rejected"
+      : "Counting";
   return <span className="chip shrink-0">{text}</span>;
 }
 
@@ -283,9 +291,7 @@ function TxBanner({ status, label }: { status: TxStatus | null; label: string })
           >
             <span className="text-text-1">{label}</span>
             <span className="text-text-3">·</span>
-            <span className={status === "failed" ? "text-danger" : status === "confirmed" ? "text-text-1" : "text-text-2"}>
-              {TX_LABEL[status]}
-            </span>
+            <span className={status === "failed" ? "text-danger" : status === "confirmed" ? "text-text-1" : "text-text-2"}>{TX_LABEL[status]}</span>
             <span className="text-[12.5px] text-text-3">simulated</span>
           </motion.div>
         )}
@@ -326,7 +332,7 @@ function ProposalDetail({
       { label: "Result decrypted and checked", done },
       { label: p.stage === "rejected" ? "Not paid" : "Paid privately", done },
     ],
-    [p, council.signers.length, done],
+    [p, council.signers.length, done]
   );
 
   return (
@@ -414,12 +420,7 @@ function ProposalDetail({
           </button>
         )}
         {p.stage === "voting" && myVote && (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setOwnVoteShown((x) => !x)}
-            aria-live="polite"
-          >
+          <button type="button" className="btn btn-secondary" onClick={() => setOwnVoteShown((x) => !x)} aria-live="polite">
             <EyeIcon />
             {ownVoteShown ? (myVote.choice === "approve" ? "You approved" : "You rejected") : "See your own vote"}
           </button>
@@ -445,8 +446,8 @@ function ProposalDetail({
         )}
         {p.stage === "voting" && (
           <p className="w-full text-[12.5px] text-text-3">
-            In Preview you can skip the deadline. On chain, counting opens once every signer has voted or the deadline passes, and
-            signers who did not vote count as Reject.
+            In Preview you can skip the deadline. On chain, counting opens once every signer has voted or the deadline passes, and signers who did not vote
+            count as Reject.
           </p>
         )}
       </div>

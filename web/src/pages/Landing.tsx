@@ -64,7 +64,7 @@ function Hero({ onTry }: { onTry: () => void }) {
           <Reveal delay={0.35}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <Link to="/app" className="btn btn-primary">
-                Open app
+                Try it live
               </Link>
               <button type="button" className="btn btn-secondary" onClick={onTry}>
                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
@@ -693,26 +693,29 @@ function ProofBento() {
 
 const MODES = [
   {
-    id: "preview",
-    name: "Preview",
-    where: "in your browser",
-    points: ["No wallet needed", "Encryption is simulated", "Nothing goes on chain"],
-    cta: "Open preview",
-  },
-  {
-    id: "replay",
-    name: "Replay",
+    id: "live",
+    to: "/app",
+    name: "Try it live",
     where: "start here",
-    points: ["The real BSC testnet run", `${replay.txs.length} transactions, each linked`, "Switch public and signer views"],
-    cta: "Watch the replay",
+    points: ["Your wallet on BSC testnet", "About 3 minutes, you sign 3 times", "Test tokens only, no real money"],
+    cta: "Try it live",
     main: true,
   },
   {
-    id: "live",
-    name: "Live",
-    where: "your test wallet",
-    points: ["Create your own council", "Real FHE on BSC testnet", "Test cUSDC only, no real money"],
-    cta: "Go live",
+    id: "replay",
+    to: "/app?mode=replay",
+    name: "Recorded run",
+    where: "no wallet",
+    points: ["The real BSC testnet run", `${replay.txs.length} transactions, each linked`, "Switch public and signer views"],
+    cta: "Watch the recording",
+  },
+  {
+    id: "preview",
+    to: "/app?mode=preview",
+    name: "Preview",
+    where: "no wallet",
+    points: ["Runs in your browser", "Encryption is simulated", "Nothing goes on chain"],
+    cta: "Open preview",
   },
 ];
 
@@ -724,7 +727,7 @@ function Try({ tableRef }: { tableRef: React.RefObject<CouncilTableHandle | null
           tag="try it"
           id="try-title"
           parts={[{ text: "Cast the votes " }, { text: "yourself", serif: true }, { text: "." }]}
-          body="This council runs in the page as a simulated Preview. Vote for Ana, Ben and Chen, then count. The app has the real testnet run."
+          body="This council runs in the page as a simulated Preview. Vote for Ana, Ben and Chen, then count. To do it for real on BSC testnet, try it live with your wallet."
         />
         <Reveal className="mt-12 md:mt-16">
           <CouncilTable ref={tableRef} />
@@ -745,7 +748,7 @@ function Try({ tableRef }: { tableRef: React.RefObject<CouncilTableHandle | null
                   </li>
                 ))}
               </ul>
-              <Link to={`/app?mode=${m.id}`} className={`btn mt-7 w-full ${m.main ? "btn-primary" : "btn-secondary"}`}>
+              <Link to={m.to} className={`btn mt-7 w-full ${m.main ? "btn-primary" : "btn-secondary"}`}>
                 {m.cta}
               </Link>
             </Reveal>
@@ -774,9 +777,9 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
   {
     h: "Product",
     l: [
-      { to: "/app?mode=replay", t: "Replay the testnet run" },
-      { to: "/app?mode=preview", t: "Preview in browser" },
-      { to: "/app?mode=live", t: "Start a live council" },
+      { to: "/app", t: "Try it live" },
+      { to: "/app?mode=council", t: "Your councils" },
+      { to: "/app?mode=replay", t: "Watch a recorded run" },
     ],
   },
   {

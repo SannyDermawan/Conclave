@@ -40,7 +40,7 @@ export type ChainProposal = {
 
 export const ZERO_HANDLE = `0x${"0".repeat(64)}` as Hex;
 
-const erc7984Abi = [
+export const erc7984Abi = [
   {
     type: "function",
     name: "confidentialBalanceOf",
@@ -71,12 +71,12 @@ const erc7984Abi = [
   },
 ] as const;
 
-const usdcMockAbi = [
+export const usdcMockAbi = [
   { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
   { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ name: "spender", type: "address" }, { name: "amount", type: "uint256" }], outputs: [{ name: "", type: "bool" }] },
 ] as const;
 
-async function send(ctx: Ctx, request: Parameters<WalletClient<Transport, Chain, Account>["writeContract"]>[0]) {
+export async function send(ctx: Ctx, request: Parameters<WalletClient<Transport, Chain, Account>["writeContract"]>[0]) {
   const hash = await ctx.walletClient.writeContract(request);
   ctx.onSent?.(hash);
   const receipt = await ctx.publicClient.waitForTransactionReceipt({ hash });
