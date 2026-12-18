@@ -66,7 +66,7 @@ const pct = (n: number) => `${n}%`;
 function Badge({ name, x, state }: { name: string; x: number; state: "waiting" | "sending" | "sealed" }) {
   const label = state === "sealed" ? "Sealed" : state === "sending" ? "Sealing" : "Thinking";
   return (
-    <div className="absolute -translate-x-1/2" style={{ left: pct(x), top: "2.2%" }}>
+    <div className="absolute -translate-x-1/2" style={{ left: pct(x), top: "3.4%" }}>
       <div
         className={`flex items-center gap-[0.6em] whitespace-nowrap rounded-full border px-[0.85em] py-[0.42em] leading-none backdrop-blur-md transition-colors duration-300 ${
           state === "sealed" ? "border-accent/40 bg-[#04140e]/80 text-text-1" : "border-white/10 bg-black/55 text-text-2"
@@ -229,7 +229,20 @@ export function RenderedVoteScene() {
       ref={ref}
       role="group"
       aria-label="Ana, Ben and Chen each drop a sealed envelope into one black box. Each vote becomes a hash on the box that is never opened, and only the result, Approved, comes out."
+      className="relative mx-auto w-full overflow-hidden rounded-[28px] border border-white/[0.09] lg:ml-auto lg:mr-0"
+      style={{
+        maxWidth: "min(100%, 600px, calc((100svh - 290px) * 1.17))",
+        background:
+          "radial-gradient(70% 46% at 50% 34%, rgba(0,200,255,0.13), transparent 70%), radial-gradient(60% 36% at 50% 74%, rgba(0,245,160,0.10), transparent 72%), linear-gradient(180deg, #0c1416 0%, #080c0d 55%, #050707 100%)",
+        boxShadow: "0 40px 120px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)",
+      }}
     >
+      {/* soft floor under the box, and fine grain so the panel doesn't read as flat */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-[radial-gradient(60%_55%_at_50%_30%,rgba(255,255,255,0.05),transparent_70%)]"
+      />
+      <div aria-hidden className="grain pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-overlay" />
       <div className="relative w-full select-none" style={{ aspectRatio: "1100 / 940", containerType: "inline-size" }}>
         <img src="/hero-render.webp" alt="" width={1100} height={940} fetchPriority="high" draggable={false} className="absolute inset-0 h-full w-full" />
         <div aria-hidden className="absolute inset-0">
@@ -250,7 +263,7 @@ export function RenderedVoteScene() {
           <Outcome stage={stage} />
         </div>
       </div>
-      <p className="mx-auto mt-3 w-fit max-w-[460px] rounded-2xl border border-white/[0.06] bg-black/60 px-4 py-2.5 text-center text-[14px] leading-[22px] text-text-2 backdrop-blur-md md:text-[15px] md:leading-[23px]">
+      <p className="relative mx-5 border-t border-white/[0.07] pb-5 pt-4 text-center text-[14px] leading-[22px] text-text-2 md:mx-8">
         3 people vote on paying Northwind Studio. No one sees how the others voted. Only the result comes out.
       </p>
     </div>

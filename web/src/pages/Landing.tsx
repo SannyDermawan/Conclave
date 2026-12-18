@@ -43,7 +43,7 @@ export default function Landing() {
 function Hero({ onTry }: { onTry: () => void }) {
   return (
     <section className="relative overflow-x-clip" aria-labelledby="hero-title">
-      <div className="container-x relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-24 lg:pt-6">
+      <div className="container-x relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-12 lg:pt-4">
         <div className="text-center lg:text-left">
           <Reveal>
             <span className="tag-box">
