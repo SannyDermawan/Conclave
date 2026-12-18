@@ -1,0 +1,35 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+artifacts/
+cache/
+types/
+typechain-types/
+ignition/deployments/chain-31337/
+
+# Secrets (testnet deployer key lives outside the repo)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+deployer*.json
+
+# Internal research material, never public
+conclave-inputs/
+referensi-ui/
+references-private/
+record-references.mjs
+PROMPT-*.md
+PRD*
+*.pdf
+docs/design/references/raw/
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+*.log
