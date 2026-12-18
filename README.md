@@ -20,11 +20,11 @@
   </p>
   <p>
     <img alt="Solidity 0.8.28" src="https://img.shields.io/badge/Solidity_0.8.28-363636?style=for-the-badge&logo=solidity&logoColor=white">
-    <img alt="Hardhat 22 tests" src="https://img.shields.io/badge/Hardhat_22_tests-F2C94C?style=for-the-badge&logoColor=111111">
+    <img alt="Hardhat 22 tests" src="https://img.shields.io/badge/Hardhat-22_tests-00F5A0?style=for-the-badge&labelColor=1E1E1E">
     <img alt="Zama FHEVM 0.14.9" src="https://img.shields.io/badge/Zama_FHEVM-0.14.9-1E1E1E?style=for-the-badge">
     <img alt="@zama-fhe/sdk 3.9.2" src="https://img.shields.io/badge/@zama--fhe/sdk-3.9.2-1E1E1E?style=for-the-badge">
     <img alt="ERC-7984 cUSDC" src="https://img.shields.io/badge/Payout-ERC--7984_cUSDC-00A878?style=for-the-badge">
-    <img alt="BSC Testnet 97" src="https://img.shields.io/badge/BSC_Testnet-97-F0B90B?style=for-the-badge&logo=bnbchain&logoColor=111111">
+    <img alt="BSC Testnet 97" src="https://img.shields.io/badge/BSC_Testnet-97-00C8FF?style=for-the-badge&logo=bnbchain&logoColor=white&labelColor=1E1E1E">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
     <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
