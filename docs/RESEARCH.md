@@ -75,7 +75,7 @@ From the registry and the Zama docs apps page:
 | Contract | Address | Note |
 | --- | --- | --- |
 | cUSDCMock (ERC-7984 wrapper) | `0xbD875FBC6048461f703691793049Da082CeF9e78` | 6 decimals, deployed at block 143691546 |
-| USDCMock (underlying ERC-20) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` | Mint function not yet verified on chain |
+| USDCMock (underlying ERC-20) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` | Open `mint(address,uint256)`, checked on chain |
 | Wrappers registry | `0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43` | Lists the chain's confidential wrappers |
 
 Conclave holds cUSDCMock. It does not deploy a token of its own.
@@ -98,10 +98,10 @@ Conclave holds cUSDCMock. It does not deploy a token of its own.
 | 1 | Solidity library version | npm `latest` (0.13.4) has no BSC support. `ZamaBscConfig` exists only in 0.14.9 (`next`). | Pin `@fhevm/solidity` 0.14.9. Matches the spec. |
 | 2 | Peer dependency pins | OpenZeppelin confidential contracts 0.5.3 peer-pins `@fhevm/solidity` 0.11.1. | Use an npm `overrides` entry and run the full test suite against 0.14.9. |
 | 3 | Test toolchain | The legacy Hardhat 2 plugin is pinned to old packages. Zama skills recommend Hardhat 3 with `@fhevm/hardhat-plugin-v3`. | Use Hardhat 3 and `@fhevm/hardhat-plugin-v3` 0.14.2. |
-| 4 | Relayer API key | The SDK README says browser apps "should proxy relayer requests through their backend so the relayer API key stays server-side". Our rules forbid a backend. Auth is optional in the SDK types. | Unverified whether the testnet relayer needs a key. Asked at office hours (Q1). If it does, the decision goes back to the project owner before building around it. |
+| 4 | Relayer API key | The SDK README says browser apps "should proxy relayer requests through their backend so the relayer API key stays server-side". Our rules forbid a backend. Auth is optional in the SDK types. | Checked on Dec 18, 2026: the BSC testnet relayer accepted encryption, public decryption and user decryption with no key, from Node and from the browser, and it sends CORS headers for our app's origin. No backend needed for testnet. Still asking at office hours (Q1) about production. |
 | 5 | Relayer SDK | `@zama-fhe/relayer-sdk` is deprecated. | Use `@zama-fhe/sdk` 3.9.2. |
 | 6 | Insufficient treasury balance | A passed proposal larger than the treasury balance transfers an encrypted zero without reverting. | Record the `transferred` handle in the proposal, grant signers access to it, and say plainly in the UI and leak list that execution can move zero. |
-| 7 | Test token minting | The USDCMock mint function is not described in the docs and could not be checked on chain yet. | Verify the ABI on chain before building the faucet step. |
+| 7 | Test token minting | The USDCMock mint function is not described in the docs. | Checked on chain: `mint(address,uint256)` is open, and cUSDCMock `wrap(to, amount)` wraps 1:1. Live mode uses both. |
 
 ## 4. Competitor check
 
@@ -129,13 +129,13 @@ Result: no exact match. Building continues.
 7. Does user decryption support ERC-1271 smart-account signers, or only EOAs?
 8. For "mainnet readiness", which mainnet checks do judges expect a testnet-only project to document?
 
-## 6. Still unverified, and why
+## 6. Checked on BSC testnet
 
-The BSC testnet RPC, the Zama relayer, testnet.bscscan.com and docs.zama.org are blocked by this build environment's network settings. Until those hosts are allowed, the following cannot be checked:
+Once the hosts were allowed, these were checked on Dec 18, 2026:
 
-- the on-chain ABI of USDCMock and cUSDCMock
-- testnet deployment
-- the end-to-end flow on BSC testnet
-- Live and Replay mode against real chain data
+- USDCMock has an open `mint(address,uint256)`; cUSDCMock wraps 1:1 and has 6 decimals.
+- ConclaveFactory deployed at `0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93`.
+- The full flow ran on chain from Node: one proposal passed and paid, one was rejected and paid nothing, a signer read back their own vote, and a signer decrypted the treasury balance. Hashes are in the README.
+- The same flow ran from the browser in Live mode with an injected test wallet, including encryption in a Web Worker, public decryption for `finalize`, and user decryption with a signed permit.
 
-Zama docs content was read through a summarizing fetch tool, so exact wording should be rechecked once docs.zama.org is reachable.
+Still open: the office hours questions in section 5, mainly production relayer access and HCU limits for larger councils.
