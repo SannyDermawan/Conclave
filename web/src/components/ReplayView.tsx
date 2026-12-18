@@ -189,7 +189,7 @@ export function ReplayView() {
                           {done ? <CheckIcon className="mx-auto" /> : STEPS.slice(0, i + 1).filter((x) => x.kind === "tx").length}
                         </span>
                         <span className="min-w-0">
-                          <span className={`block truncate text-[14.5px] ${done ? "text-text-1" : "text-text-2"}`}>{prettyLabel(s.label)}</span>
+                          <span className={`block text-[14.5px] leading-[20px] sm:truncate ${done ? "text-text-1" : "text-text-2"}`}>{prettyLabel(s.label)}</span>
                           <span className="block text-[12.5px] text-text-3">sent by {s.who === "anyone" ? `${nameOf(s.from)} (anyone may)` : s.who}</span>
                         </span>
                       </button>

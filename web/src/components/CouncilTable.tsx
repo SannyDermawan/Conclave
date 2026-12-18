@@ -176,7 +176,8 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
                   >
                     <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-text-1 sm:gap-2 sm:text-[14px]">
                       <EnvelopeIcon width={16} height={16} className="shrink-0" />
-                      Vote sealed
+                      <span className="min-[400px]:hidden">Sealed</span>
+                      <span className="hidden min-[400px]:inline">Vote sealed</span>
                     </span>
                     <Cipher seed={sealed.handle} length={8} active={phase !== "done"} className="text-[12px]" />
                     <span className="sr-only">{s.name}'s vote is encrypted. Nobody can see which way it went.</span>
