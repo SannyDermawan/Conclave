@@ -1,0 +1,20 @@
+{
+  "name": "conclave",
+  "private": true,
+  "description": "A confidential multisig treasury on BSC testnet. Amounts sealed. Votes sealed. Only the result comes out.",
+  "workspaces": [
+    "contracts"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build --workspace contracts",
+    "test": "npm test --workspace contracts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "@openzeppelin/confidential-contracts": {
+      "@fhevm/solidity": "0.14.9"
+    }
+  }
+}

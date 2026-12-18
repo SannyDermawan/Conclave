@@ -1,0 +1,21 @@
+{
+  "name": "@conclave/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@fhevm/hardhat-plugin-v3": "^0.14.2",
+    "@fhevm/sdk": "^0.14.10",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "hardhat": "^3.25.0",
+    "viem": "^2.58.14"
+  },
+  "dependencies": {
+    "@fhevm/solidity": "0.14.9",
+    "@openzeppelin/confidential-contracts": "0.5.3",
+    "@openzeppelin/contracts": "^5.6.1"
+  }
+}

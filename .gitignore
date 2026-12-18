@@ -33,3 +33,7 @@ docs/design/references/raw/
 .idea/
 .vscode/
 *.log
+
+# Internal design reference notes and recordings
+docs/design/references/
+qa-captures/
