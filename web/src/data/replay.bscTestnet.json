@@ -1,0 +1,100 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "factory": "0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93",
+  "council": "0xb9975Be57D744aBE81CE158e67AFE7eDCeAFd351",
+  "signers": {
+    "ana": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3",
+    "ben": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB",
+    "chen": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+  },
+  "recipient": "0x90848E6118f69Db43781476325472fD5f2294F3c",
+  "threshold": 2,
+  "proposals": [
+    {
+      "id": 1,
+      "memo": "Design work, invoice 12",
+      "result": "passed"
+    },
+    {
+      "id": 2,
+      "memo": "Conference booth",
+      "result": "rejected"
+    }
+  ],
+  "signerView": {
+    "funded": "50000000",
+    "proposal1Amount": "12500000",
+    "proposal1Moved": "12500000",
+    "treasuryAfter": "37500000"
+  },
+  "txs": [
+    {
+      "step": "create council (2 of 3)",
+      "hash": "0x0475cbfb2a2ff194eeb23282ee39695080026d0b8b539e4e311f5fa8fffbf539",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "fund treasury (amount sealed)",
+      "hash": "0x31f18bdbbce693ae244e26bbf78284a1faf505d7aa0547b8bad950bcda0fc201",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "propose #1",
+      "hash": "0x41a7f228d267efc579f3255932b6ad6635e568f785dd3252335ebcc0b619e3fc",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "vote #1 (Ana, sealed)",
+      "hash": "0x973149b8310097b8399292b0e5aa44ef05c276d7e430ca03f830abb48429bed3",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "vote #1 (Ben, sealed)",
+      "hash": "0x66ab8edfd6679b2b77cf53037dc1ded72c9a59f9dc9d9882c38af01565541ad1",
+      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
+    },
+    {
+      "step": "vote #1 (Chen, sealed)",
+      "hash": "0x54f5d2360f82357c48f0ea2b2b0dcf16f264fa023fae3a99773b15212f8a2306",
+      "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+    },
+    {
+      "step": "propose #2",
+      "hash": "0x02d21eb30c725a0056a0c2bff8ad547eaaeaf8ef5343aacaa98c3d039f7af3e3",
+      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
+    },
+    {
+      "step": "vote #2 (Ana, sealed)",
+      "hash": "0x8a8d9e6a73f5e8b664621092209cd9b30d17b6ac3981a90d3ade98a189b26546",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "vote #2 (Ben, sealed)",
+      "hash": "0xf5ad72c50f3f7e6cd0cb2dbedc3e929a2b30f49ee560dd91fd4f4d15b54f3d61",
+      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
+    },
+    {
+      "step": "close #1",
+      "hash": "0x5261cebf84d8d1c22b3be3bcd7cf70440ffd57e96163dec2e04ac0a3fbab8946",
+      "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+    },
+    {
+      "step": "finalize #1 (passed)",
+      "hash": "0x4ddb99445d826c1457ab1446dd147ce7b77a4eda46abb15f1b318593126966a0",
+      "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+    },
+    {
+      "step": "close #2",
+      "hash": "0xdf04f8675522438403124c50182fb2040ed31c5fe7059f52f9493b06cb70ee9c",
+      "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+    },
+    {
+      "step": "finalize #2 (rejected)",
+      "hash": "0x293f8087aca10b38b37770c5edc19cea1ec8f2c58303a2284c531db7464af789",
+      "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
+    }
+  ],
+  "recordedAt": "2026-12-18T02:41:31.587Z"
+}

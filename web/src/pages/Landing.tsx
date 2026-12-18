@@ -398,6 +398,20 @@ function Proof() {
         </a>
       ),
     });
+  if (PROOF.councilAddress)
+    items.push({
+      k: "Demo council",
+      v: (
+        <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <a className="mono underline decoration-line-strong underline-offset-4 hover:decoration-text-1" href={`${EXPLORER}/address/${PROOF.councilAddress}`} target="_blank" rel="noreferrer">
+            {shortHex(PROOF.councilAddress)}
+          </a>
+          <Link to="/app" className="text-text-2 underline decoration-line-strong underline-offset-4 hover:text-text-1 hover:decoration-text-1">
+            Replay every transaction
+          </Link>
+        </span>
+      ),
+    });
   for (const [k, tx] of [
     ["Passed proposal", PROOF.passedProposalTx],
     ["Rejected proposal", PROOF.rejectedProposalTx],

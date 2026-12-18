@@ -5,6 +5,8 @@ import { ChainStrip, HERO_SIGNERS } from "../components/CouncilTable";
 import { Header } from "../components/Header";
 import { CheckIcon, CrossIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
 import { Smoke } from "../components/Smoke";
+import { ReplayView } from "../components/ReplayView";
+import { useSearchParams } from "react-router-dom";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
 import {
   close,
@@ -21,6 +23,42 @@ import {
 } from "../lib/council";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
+
+type Mode = "replay" | "preview";
+const MODES: { id: Mode; label: string; hint: string }[] = [
+  { id: "replay", label: "Replay", hint: "Real run on BSC testnet" },
+  { id: "preview", label: "Preview", hint: "Try it, simulated" },
+];
+
+export default function AppPage() {
+  const [params, setParams] = useSearchParams();
+  const mode: Mode = params.get("mode") === "preview" ? "preview" : "replay";
+  return (
+    <>
+      <Header variant="app" />
+      <main id="main" className="container-x pb-24 pt-6 md:pt-10">
+        <div role="tablist" aria-label="Mode" className="mb-8 inline-flex rounded-[14px] border border-line bg-surface-1 p-1">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === m.id}
+              onClick={() => setParams(m.id === "replay" ? {} : { mode: m.id }, { replace: true })}
+              className={`rounded-[10px] px-4 py-2 text-left transition-colors duration-150 ${
+                mode === m.id ? "bg-surface-3 text-text-1" : "text-text-2 hover:text-text-1"
+              }`}
+            >
+              <span className="block text-[14px] leading-[20px]">{m.label}</span>
+              <span className="block text-[12px] leading-[16px] text-text-3">{m.hint}</span>
+            </button>
+          ))}
+        </div>
+        {mode === "replay" ? <ReplayView /> : <PreviewView />}
+      </main>
+    </>
+  );
+}
 
 type TxStatus = "encrypting" | "waiting" | "sent" | "confirmed" | "decrypting" | "failed";
 const TX_LABEL: Record<TxStatus, string> = {
@@ -64,7 +102,7 @@ function useSimulatedTx() {
   return { status, label, run, busy: status !== null && status !== "confirmed" && status !== "failed" };
 }
 
-export default function AppPage() {
+function PreviewView() {
   const [council, setCouncil] = useState<Council>(demoCouncil);
   const [actingAs, setActingAs] = useState(HERO_SIGNERS[0].id);
   const [selected, setSelected] = useState<number>(1);
@@ -77,8 +115,7 @@ export default function AppPage() {
 
   return (
     <>
-      <Header variant="app" />
-      <main id="main" className="container-x pb-24 pt-8 md:pt-12">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -114,9 +151,9 @@ export default function AppPage() {
 
         <TxBanner status={tx.status} label={tx.label} />
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-12">
+        <div className="mt-3 grid gap-4 lg:grid-cols-12">
           {/* Left column */}
-          <div className="space-y-4 lg:col-span-4">
+          <div className="min-w-0 space-y-4 lg:col-span-4">
             <section className="card p-5" aria-labelledby="balance-title">
               <div className="flex items-center justify-between">
                 <h2 id="balance-title" className="text-[14px] text-text-2">
@@ -182,7 +219,7 @@ export default function AppPage() {
           </div>
 
           {/* Detail */}
-          <div className="lg:col-span-8">
+          <div className="min-w-0 lg:col-span-8">
             <ProposalDetail
               council={council}
               proposal={proposal}
@@ -202,7 +239,7 @@ export default function AppPage() {
             />
           </div>
         </div>
-      </main>
+      </div>
 
       <AnimatePresence>
         {composeOpen && (
@@ -233,7 +270,7 @@ function StageChip({ p }: { p: Proposal }) {
 
 function TxBanner({ status, label }: { status: TxStatus | null; label: string }) {
   return (
-    <div className="mt-6 min-h-[44px]" role="status" aria-live="polite">
+    <div className="mt-5 min-h-[44px]" role="status" aria-live="polite">
       <AnimatePresence>
         {status && (
           <motion.div

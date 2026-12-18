@@ -259,6 +259,13 @@ async function main() {
       { id: Number(p1.id), memo: "Design work, invoice 12", result: "passed" },
       { id: Number(p2.id), memo: "Conference booth", result: "rejected" },
     ],
+    // What signer Ana decrypted after the run (6 decimals). Never shown to non-signers on chain.
+    signerView: {
+      funded: fund.toString(),
+      proposal1Amount: String(amounts[r1.amountHandle]),
+      proposal1Moved: String(amounts[r1.transferredHandle]),
+      treasuryAfter: String(treasury),
+    },
     txs: log,
     recordedAt: new Date().toISOString(),
   };

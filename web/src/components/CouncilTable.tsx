@@ -174,8 +174,8 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
                     transition={{ duration: 0.22, ease: EASE }}
                     className="mt-4 flex flex-col items-start gap-2"
                   >
-                    <span className="flex items-center gap-2 text-[14px] text-text-1">
-                      <EnvelopeIcon width={18} height={18} />
+                    <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-text-1 sm:gap-2 sm:text-[14px]">
+                      <EnvelopeIcon width={16} height={16} className="shrink-0" />
                       Vote sealed
                     </span>
                     <Cipher seed={sealed.handle} length={8} active={phase !== "done"} className="text-[12px]" />
