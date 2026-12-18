@@ -6,7 +6,7 @@ export const PROOF = {
   contractTests: { passing: 21, failing: 0 },
   /** Filled in after the first BSC testnet deployment. Empty means nothing is claimed yet. */
   network: "BSC testnet (chain 97)",
-  factoryAddress: "" as string,
+  factoryAddress: "0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93" as string,
   passedProposalTx: "" as string,
   rejectedProposalTx: "" as string,
 };

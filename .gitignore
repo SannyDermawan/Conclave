@@ -37,3 +37,7 @@ docs/design/references/raw/
 # Internal design reference notes and recordings
 docs/design/references/
 qa-captures/
+
+# web
+*.tsbuildinfo
+web/package-lock.json
