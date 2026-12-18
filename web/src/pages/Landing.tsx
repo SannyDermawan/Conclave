@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
-import { SealedVoteScene } from "../components/SealedVoteScene";
+import { RenderedVoteScene } from "../components/RenderedVoteScene";
 import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
@@ -112,9 +112,7 @@ function HeroWindow() {
         }}
         transition={{ duration: 2.2, ease: EASE, delay: 0.25 }}
       >
-        <div className="flow-window">
-          <SealedVoteScene />
-        </div>
+        <RenderedVoteScene />
       </motion.div>
     </div>
   );
