@@ -3,9 +3,12 @@
   "private": true,
   "description": "A confidential multisig treasury on BSC testnet. Amounts sealed. Votes sealed. Only the result comes out.",
   "workspaces": [
-    "contracts"
+    "contracts",
+    "web"
   ],
   "scripts": {
+    "dev": "npm run dev --workspace web",
+    "build": "npm run build --workspace web",
     "build:contracts": "npm run build --workspace contracts",
     "test": "npm test --workspace contracts"
   },
