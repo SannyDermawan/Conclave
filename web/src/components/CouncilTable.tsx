@@ -82,13 +82,19 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
     return `${left} vote${left === 1 ? "" : "s"} to go`;
   }, [phase, proposal.passed, allVoted, council.signers.length, voted]);
 
+  const statusIcon =
+    phase === "done" ? proposal.passed ? <CheckIcon className="text-text-1" /> : <CrossIcon className="text-text-1" /> : <LockIcon />;
+
   return (
-    <div className="relative">
-      {/* Proposal with the chimney on top */}
-      <div className="relative mx-auto max-w-[420px] pt-14">
-        <div className="absolute left-1/2 top-0 h-14 w-9 -translate-x-1/2" aria-hidden>
-          <div className="absolute bottom-0 left-1/2 h-11 w-7 -translate-x-1/2 rounded-t-[6px] border border-b-0 border-line-strong bg-surface-2" />
-          <div className="absolute left-1/2 top-[6px] h-2 w-9 -translate-x-1/2 rounded-[3px] border border-line-strong bg-surface-3" />
+    <div className="hero-stage relative">
+      {/* Light behind the window */}
+      <div className="hero-glow pointer-events-none absolute -inset-x-24 -inset-y-16" aria-hidden />
+
+      <div className="hero-window relative">
+        {/* Chimney: the result leaves here as white or gray smoke */}
+        <div className="absolute left-1/2 top-0 z-10 h-14 w-10 -translate-x-1/2 -translate-y-full lg:left-[calc(50%+110px)]" aria-hidden>
+          <div className="absolute bottom-0 left-1/2 h-11 w-7 -translate-x-1/2 rounded-t-[6px] border border-b-0 border-line-strong bg-[#111113]" />
+          <div className="absolute left-1/2 top-[6px] h-2 w-10 -translate-x-1/2 rounded-[3px] border border-line-strong bg-surface-3" />
           {phase === "done" && proposal.passed !== undefined && <Smoke passed={proposal.passed} />}
           {(phase === "counting" || phase === "decrypting") && !reduced && (
             <motion.div
@@ -99,152 +105,193 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
           )}
         </div>
 
-        <div className="card relative p-5 md:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] text-text-2">Proposal #{proposal.id}</span>
-            <span className="chip" role="status" aria-live="polite">
-              {phase === "done" ? (
-                proposal.passed ? (
-                  <CheckIcon className="text-text-1" />
-                ) : (
-                  <CrossIcon className="text-text-1" />
-                )
-              ) : (
-                <LockIcon />
-              )}
-              <span className={phase === "done" ? "text-text-1" : ""}>{status}</span>
+        <div className="window-frame overflow-hidden">
+          {/* Window bar */}
+          <div className="flex h-11 items-center gap-3 border-b border-line px-4">
+            <span className="flex gap-1.5" aria-hidden>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2e]" />
+            </span>
+            <span className="mx-auto hidden h-7 items-center rounded-[8px] bg-white/[0.04] px-3 text-[12px] text-text-2 sm:flex">
+              Conclave · Treasury council
+            </span>
+            <span className="ml-auto inline-flex h-6 items-center gap-1.5 rounded-full border border-line-strong px-2.5 text-[11.5px] text-text-2 sm:ml-0">
+              <span className="h-1.5 w-1.5 rounded-full bg-text-2" aria-hidden />
+              Preview · simulated, nothing on-chain
             </span>
           </div>
-          <p className="mt-4 text-[20px] leading-[26px] tracking-[-0.4px] font-medium">Pay {proposal.toLabel}</p>
-          <p className="mt-1 text-[14px] text-text-2">{proposal.memo}</p>
-          <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[14px]">
-            <dt className="text-text-2">Recipient</dt>
-            <dd className="mono truncate text-text-1">{shortHex(proposal.to, 6, 4)}</dd>
-            <dt className="text-text-2">Amount</dt>
-            <dd className="flex min-w-0 items-center gap-2">
-              <LockIcon className="shrink-0 text-text-2" />
-              <Cipher seed={proposal.amountHandle} length={14} className="truncate" />
-            </dd>
-            <dt className="text-text-2">Rule</dt>
-            <dd className="text-text-1">
-              {council.threshold} of {council.signers.length} must approve
-            </dd>
-          </dl>
-          <AnimatePresence>
-            {phase === "done" && (
-              <motion.p
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22, ease: EASE }}
-                className="mt-5 border-t border-line pt-4 text-[14px] text-text-2"
-              >
-                {proposal.passed
-                  ? "Paid privately. The amount stays sealed on chain."
-                  : "Nothing was paid. Nobody learns who voted which way."}
-              </motion.p>
-            )}
-          </AnimatePresence>
+
+          <div className="grid lg:grid-cols-[208px_1fr]">
+            {/* Sidebar */}
+            <aside className="hidden border-r border-line p-4 lg:block" aria-label="Council">
+              <p className="text-[13px] font-medium text-text-1">{council.name}</p>
+              <p className="text-[12px] text-text-3">
+                {council.threshold} of {council.signers.length} · cUSDC
+              </p>
+              <div className="mt-5 rounded-[12px] border border-line bg-white/[0.02] p-3">
+                <p className="flex items-center gap-1.5 text-[11.5px] text-text-2">
+                  <LockIcon width={12} height={12} /> Treasury balance
+                </p>
+                <Cipher seed={council.balanceHandle} length={12} className="mt-1 block text-[12px]" active={phase !== "done"} />
+              </div>
+              <nav className="mt-5 space-y-0.5 text-[13px]" aria-hidden>
+                <p className="flex items-center justify-between rounded-[8px] bg-white/[0.06] px-2.5 py-1.5 text-text-1">
+                  Proposals <span className="text-text-3">1</span>
+                </p>
+                <p className="flex items-center justify-between px-2.5 py-1.5 text-text-2">
+                  Signers <span className="text-text-3">{council.signers.length}</span>
+                </p>
+                <p className="px-2.5 py-1.5 text-text-2">Activity</p>
+              </nav>
+              <div className="mt-5 border-t border-line pt-4">
+                <p className="text-[11.5px] text-text-3">Open</p>
+                <p className="mt-1.5 truncate text-[13px] text-text-1">#1 · Pay {proposal.toLabel}</p>
+                <p className="text-[12px] text-text-3">
+                  {voted} of {council.signers.length} voted
+                </p>
+              </div>
+            </aside>
+
+            {/* Proposal */}
+            <div className="min-w-0 p-5 md:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] text-text-2">Proposal #{proposal.id}</span>
+                <span className="chip" role="status" aria-live="polite">
+                  {statusIcon}
+                  <span className={phase === "done" ? "text-text-1" : ""}>{status}</span>
+                </span>
+              </div>
+              <p className="mt-3 text-[24px] leading-[28px] tracking-[-0.72px] font-medium">Pay {proposal.toLabel}</p>
+              <p className="mt-1 text-[14px] text-text-2">{proposal.memo}</p>
+
+              <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-line bg-line">
+                <div className="min-w-0 bg-[#0c0c0d] p-3">
+                  <dt className="text-[11.5px] text-text-3">Recipient</dt>
+                  <dd className="mono mt-1 truncate text-[12.5px] text-text-1">{shortHex(proposal.to, 6, 4)}</dd>
+                </div>
+                <div className="min-w-0 bg-[#0c0c0d] p-3">
+                  <dt className="flex items-center gap-1 text-[11.5px] text-text-3">
+                    <LockIcon width={12} height={12} /> Amount
+                  </dt>
+                  <dd className="mt-1 min-w-0 truncate">
+                    <Cipher seed={proposal.amountHandle} length={10} className="text-[12.5px]" />
+                  </dd>
+                </div>
+                <div className="min-w-0 bg-[#0c0c0d] p-3">
+                  <dt className="text-[11.5px] text-text-3">Rule</dt>
+                  <dd className="mt-1 truncate text-[13px] text-text-1">
+                    {council.threshold} of {council.signers.length} approve
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Signers */}
+              <ul className="mt-4 grid grid-cols-3 gap-2 md:gap-3" aria-label="Signers">
+                {council.signers.map((s, i) => {
+                  const sealed = proposal.votes[s.id];
+                  return (
+                    <li key={s.id} className="min-h-[142px] rounded-[14px] border border-line bg-white/[0.02] p-3">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-3 text-[12px] font-medium text-text-1"
+                          aria-hidden
+                        >
+                          {s.name[0]}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[14px] leading-[18px] font-medium">{s.name}</p>
+                          <p className="mono truncate text-[11px] leading-[16px] text-text-3">{shortHex(s.address, 5, 3)}</p>
+                        </div>
+                      </div>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {sealed ? (
+                          <motion.div
+                            key="sealed"
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.22, ease: EASE }}
+                            className="mt-4 flex flex-col items-start gap-2"
+                          >
+                            <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-text-1">
+                              <EnvelopeIcon width={16} height={16} className="shrink-0" />
+                              <span className="min-[400px]:hidden">Sealed</span>
+                              <span className="hidden min-[400px]:inline">Vote sealed</span>
+                            </span>
+                            <Cipher seed={sealed.handle} length={8} active={phase !== "done"} className="text-[11.5px]" />
+                            <span className="sr-only">{s.name}'s vote is encrypted. Nobody can see which way it went.</span>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="buttons"
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.15, ease: EASE }}
+                            className="mt-4 flex flex-col gap-2 xl:flex-row"
+                          >
+                            <button
+                              ref={i === 0 ? firstVoteRef : undefined}
+                              type="button"
+                              className="btn btn-secondary btn-sm min-h-[44px] w-full xl:flex-1 xl:px-2"
+                              onClick={() => onVote(s.id, "approve")}
+                              aria-label={`${s.name}: approve`}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm min-h-[44px] w-full xl:flex-1 xl:px-2"
+                              onClick={() => onVote(s.id, "reject")}
+                              aria-label={`${s.name}: reject`}
+                            >
+                              Reject
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Count */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="max-w-[300px] text-[13px] leading-[19px] text-text-2" aria-live="polite">
+                  {phase === "done"
+                    ? proposal.passed
+                      ? "Paid privately. The amount stays sealed, and the score is never shown."
+                      : "Nothing was paid. Nobody learns who voted which way."
+                    : "On chain, counting opens once everyone has voted or the deadline passes."}
+                </p>
+                {phase === "done" ? (
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={onReset}>
+                    <ResetIcon /> Run again
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-inverse btn-sm" disabled={!allVoted || phase !== "voting"} onClick={onCount}>
+                    {phase === "voting" ? "Count votes" : "Counting…"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <ChainStrip council={council} />
         </div>
       </div>
-
-      {/* Signers */}
-      <ul className="mt-4 grid grid-cols-3 gap-2 md:mt-5 md:gap-3" aria-label="Signers">
-        {council.signers.map((s, i) => {
-          const sealed = proposal.votes[s.id];
-          return (
-            <li key={s.id} className="card min-h-[156px] p-3 md:p-4">
-              <div className="flex items-center gap-2">
-                <span
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-3 text-[12px] font-medium text-text-1"
-                  aria-hidden
-                >
-                  {s.name[0]}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[14px] leading-[18px] font-medium">{s.name}</p>
-                  <p className="mono truncate text-[11.5px] leading-[16px] text-text-3">{shortHex(s.address, 5, 3)}</p>
-                </div>
-              </div>
-              <AnimatePresence mode="wait" initial={false}>
-                {sealed ? (
-                  <motion.div
-                    key="sealed"
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.22, ease: EASE }}
-                    className="mt-4 flex flex-col items-start gap-2"
-                  >
-                    <span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-text-1 sm:gap-2 sm:text-[14px]">
-                      <EnvelopeIcon width={16} height={16} className="shrink-0" />
-                      <span className="min-[400px]:hidden">Sealed</span>
-                      <span className="hidden min-[400px]:inline">Vote sealed</span>
-                    </span>
-                    <Cipher seed={sealed.handle} length={8} active={phase !== "done"} className="text-[12px]" />
-                    <span className="sr-only">{s.name}'s vote is encrypted. Nobody can see which way it went.</span>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="buttons"
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.15, ease: EASE }}
-                    className="mt-4 flex flex-col gap-2 md:flex-row"
-                  >
-                    <button
-                      ref={i === 0 ? firstVoteRef : undefined}
-                      type="button"
-                      className="btn btn-secondary btn-sm min-h-[44px] w-full md:flex-1 md:px-2"
-                      onClick={() => onVote(s.id, "approve")}
-                      aria-label={`${s.name}: approve`}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm min-h-[44px] w-full md:flex-1 md:px-2"
-                      onClick={() => onVote(s.id, "reject")}
-                      aria-label={`${s.name}: reject`}
-                    >
-                      Reject
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Count */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-5">
-        <p className="text-[13px] leading-[20px] text-text-2">
-          {phase === "done" ? "The score is never shown. Only the result comes out." : "On chain, counting opens once everyone has voted or the deadline passes."}
-        </p>
-        {phase === "done" ? (
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onReset}>
-            <ResetIcon /> Run again
-          </button>
-        ) : (
-          <button type="button" className="btn btn-inverse btn-sm" disabled={!allVoted || phase !== "voting"} onClick={onCount}>
-            {phase === "voting" ? "Count votes" : "Counting…"}
-          </button>
-        )}
-      </div>
-
-      <ChainStrip council={council} />
     </div>
   );
 });
 
-export function ChainStrip({ council, title = "What BscScan sees" }: { council: Council; title?: string }) {
+export function ChainStrip({ council, title = "What BscScan sees", inWindow = true }: { council: Council; title?: string; inWindow?: boolean }) {
   const nameOf = (address?: string) => council.signers.find((s) => s.address === address)?.name;
-  const rows = council.events.slice(-6);
+  const rows = council.events.slice(-5);
   return (
-    <section aria-label={title} className="mt-6 border-t border-line pt-4">
+    <section aria-label={title} className={inWindow ? "border-t border-line bg-black/40 px-5 py-4 md:px-7" : "mt-6 border-t border-line pt-4"}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[13px] font-medium text-text-1">{title}</h3>
-        <span className="text-[12px] text-text-3">public data only</span>
+        <h3 className="text-[12.5px] font-medium text-text-1">{title}</h3>
+        <span className="text-[11.5px] text-text-3">public data only</span>
       </div>
-      <ol className="mt-3 space-y-1.5">
+      <ol className="mt-2.5 space-y-1">
         <AnimatePresence initial={false}>
           {rows.map((e) => (
             <motion.li
@@ -253,10 +300,10 @@ export function ChainStrip({ council, title = "What BscScan sees" }: { council: 
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: EASE }}
-              className="grid grid-cols-[72px_1fr] items-baseline gap-3 text-[12.5px] leading-[18px] md:grid-cols-[84px_120px_1fr]"
+              className="grid grid-cols-[64px_1fr] items-baseline gap-3 text-[12px] leading-[18px] md:grid-cols-[72px_112px_1fr]"
             >
-              <span className="mono text-[12px] text-text-1">{e.method}</span>
-              <span className="mono hidden truncate text-[12px] text-text-3 md:block">
+              <span className="mono text-[11.5px] text-text-1">{e.method}</span>
+              <span className="mono hidden truncate text-[11.5px] text-text-3 md:block">
                 {e.from ? shortHex(e.from, 5, 3) : "anyone"}
               </span>
               <span className="min-w-0 truncate text-text-2">

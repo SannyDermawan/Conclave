@@ -113,7 +113,8 @@ export function ReplayView() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] leading-[34px] tracking-[-0.84px] font-medium md:text-[32px] md:leading-[40px]">Demo treasury</h1>
+          <span className="tag-box">replay / bsc testnet</span>
+          <h1 className="app-title mt-4">Demo <span className="serif">treasury</span>.</h1>
           <p className="mt-1 text-[15px] text-text-2">
             2 of 3 signers must approve · cUSDC · recorded{" "}
             {recorded.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}

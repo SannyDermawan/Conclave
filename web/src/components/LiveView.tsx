@@ -103,11 +103,9 @@ export function LiveView() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="chip">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Live · BSC testnet, test tokens only
-          </span>
-          <h1 className="mt-4 text-[28px] leading-[34px] tracking-[-0.84px] font-medium md:text-[32px] md:leading-[40px]">
-            Your own council
+          <span className="tag-box">live / bsc testnet, test tokens only</span>
+          <h1 className="app-title mt-4">
+            Your own <span className="serif">council</span>.
           </h1>
           <p className="mt-1 max-w-[560px] text-[15px] text-text-2">
             Create a council with your wallet and the people you choose, then propose and vote for real. Amounts and votes are encrypted

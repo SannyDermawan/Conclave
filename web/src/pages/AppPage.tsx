@@ -122,11 +122,9 @@ function PreviewView() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="chip">
-                <span className="h-1.5 w-1.5 rounded-full bg-text-2" aria-hidden /> Preview · simulated, nothing is sent on chain
-              </span>
+              <span className="tag-box">preview / simulated, nothing sent on chain</span>
             </div>
-            <h1 className="mt-4 text-[28px] leading-[34px] tracking-[-0.84px] font-medium md:text-[32px] md:leading-[40px]">
+            <h1 className="app-title mt-4">
               {council.name}
             </h1>
             <p className="mt-1 text-[15px] text-text-2">
@@ -453,7 +451,7 @@ function ProposalDetail({
         )}
       </div>
 
-      <ChainStrip council={council} title="What BscScan sees for this council" />
+      <ChainStrip council={council} title="What BscScan sees for this council" inWindow={false} />
 
       <AnimatePresence>
         {voteOpen && (
