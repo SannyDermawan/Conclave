@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
-import { BallotBoxWindow } from "../components/BallotBoxWindow";
 import { SealedVoteScene } from "../components/SealedVoteScene";
 import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
@@ -114,11 +113,7 @@ function HeroWindow() {
         transition={{ duration: 2.2, ease: EASE, delay: 0.25 }}
       >
         <div className="flow-window">
-          {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("hero") === "illustrated" ? (
-            <SealedVoteScene />
-          ) : (
-            <BallotBoxWindow />
-          )}
+          <SealedVoteScene />
         </div>
       </motion.div>
     </div>
