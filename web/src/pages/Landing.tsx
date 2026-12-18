@@ -1,5 +1,5 @@
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
@@ -7,7 +7,7 @@ import { FlowWindow } from "../components/FlowWindow";
 import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
-import { CountUp, EASE, Reveal, SectionHead, WordReveal } from "../components/Reveal";
+import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PROOF, REPO_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
@@ -18,7 +18,10 @@ export default function Landing() {
     <>
       <LightStream />
       <div className="page-layer">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2"
+        >
           Skip to content
         </a>
         <Header />
@@ -44,10 +47,12 @@ export default function Landing() {
 function Hero({ onTry }: { onTry: () => void }) {
   return (
     <section className="relative overflow-x-clip" aria-labelledby="hero-title">
-      <div className="container-x relative grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pb-24 lg:pt-6">
+      <div className="container-x relative grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-4 lg:pb-24 lg:pt-6">
         <div className="text-center lg:text-left">
           <Reveal>
-            <span className="tag-box">zama fhevm / bsc testnet</span>
+            <span className="tag-box">
+              <TypeIn text="zama fhevm / bsc testnet" delay={0.3} />
+            </span>
           </Reveal>
           <WordReveal
             as="h1"
@@ -76,13 +81,46 @@ function Hero({ onTry }: { onTry: () => void }) {
           </Reveal>
         </div>
 
-        <Reveal delay={0.2} className="flow-stage relative lg:-mr-[120px] xl:-mr-[200px]">
-          <div className="flow-window">
-            <FlowWindow />
-          </div>
-        </Reveal>
+        <HeroWindow />
       </div>
     </section>
+  );
+}
+
+/** The glass window swings in from a steep angle, then keeps a slow tilt of its own. */
+function HeroWindow() {
+  const reduced = usePrefersReducedMotion();
+  return (
+    <div className="flow-stage relative lg:-mr-[160px] xl:-mr-[240px]">
+      <motion.div
+        style={{ transformStyle: "preserve-3d" }}
+        initial={
+          reduced
+            ? false
+            : {
+                opacity: 0,
+                rotateY: -34,
+                rotateX: 16,
+                x: 120,
+                z: -260,
+                filter: "blur(24px)",
+              }
+        }
+        animate={{
+          opacity: 1,
+          rotateY: 0,
+          rotateX: 0,
+          x: 0,
+          z: 0,
+          filter: "blur(0px)",
+        }}
+        transition={{ duration: 2.2, ease: EASE, delay: 0.25 }}
+      >
+        <div className="flow-window">
+          <FlowWindow />
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -111,11 +149,16 @@ function StackStrip() {
     <section aria-label="What Conclave runs on" className="border-b border-line">
       <div className="container-x pb-14 pt-4 md:pb-20">
         <Reveal>
-          <p className="mono text-center text-[12.5px] text-text-3 lg:text-left">runs on bsc testnet with zama's fhe stack, and nothing else: no backend, no database</p>
+          <p className="mono text-center text-[12.5px] text-text-3 lg:text-left">
+            <TypeIn text="runs on bsc testnet with zama's fhe stack, and nothing else: no backend, no database" speed={60} />
+          </p>
         </Reveal>
         <Reveal delay={0.1}>
           <ul className="relative mt-8 grid grid-cols-4 gap-y-7 md:grid-cols-8">
-            <span className="pointer-events-none absolute left-[6%] right-[6%] top-[22px] hidden border-t border-dashed border-line-strong md:block" aria-hidden />
+            <span
+              className="pointer-events-none absolute left-[6%] right-[6%] top-[22px] hidden border-t border-dashed border-line-strong md:block"
+              aria-hidden
+            />
             {STACK.map((s, i) => (
               <li key={s.code} className="relative flex flex-col items-center gap-2.5">
                 <span className="icon-tile" data-on={i === on}>
@@ -150,23 +193,11 @@ function Intro() {
 
 /* ------------------------------------------------------------------ Feature rows */
 
-function FeatureRow({
-  n,
-  title,
-  body,
-  card,
-  flip = false,
-}: {
-  n: string;
-  title: string;
-  body: string;
-  card: React.ReactNode;
-  flip?: boolean;
-}) {
+function FeatureRow({ n, title, body, card, flip = false }: { n: string; title: string; body: string; card: React.ReactNode; flip?: boolean }) {
   return (
     <div className="grid items-center gap-10 border-b border-line py-16 text-center last:border-b-0 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:text-left">
       <Reveal className={flip ? "lg:order-2" : ""}>
-        <p className="mono text-[12px] text-accent">{n}</p>
+        <Scramble text={n} className="mono block text-[12px] text-accent" />
         <h3 className="mt-3 text-[24px] leading-[30px] tracking-[-0.6px] font-medium md:text-[28px] md:leading-[34px]">{title}</h3>
         <p className="mx-auto mt-3 max-w-[400px] text-[16px] leading-[25px] text-text-2 lg:mx-0">{body}</p>
       </Reveal>
@@ -188,7 +219,7 @@ function SealCard() {
   return (
     <div className="card p-5 text-left md:p-7">
       <div className="flex items-center justify-between">
-        <p className="mono text-[12px] text-text-2">proposal #1 · amount</p>
+        <TypeIn text="proposal #1 · amount" className="mono text-[12px] text-text-2" />
         <span className="mono text-[12px] text-text-3">where it happens</span>
       </div>
       <ul className="mt-5 divide-y divide-line">
@@ -199,11 +230,17 @@ function SealCard() {
             <span className="relative h-2 overflow-hidden rounded-full bg-white/[0.05]">
               <motion.span
                 className="absolute inset-y-0 left-0 rounded-full"
-                style={{ background: r.accent ? "linear-gradient(90deg,var(--color-accent-2),var(--color-accent))" : "rgba(255,255,255,0.22)" }}
+                style={{
+                  background: r.accent ? "linear-gradient(90deg,var(--color-accent-2),var(--color-accent))" : "rgba(255,255,255,0.22)",
+                }}
                 initial={{ width: 0 }}
                 whileInView={{ width: `${r.w * 100}%` }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.9, ease: EASE, delay: 0.15 + i * 0.12 }}
+                transition={{
+                  duration: 0.9,
+                  ease: EASE,
+                  delay: 0.15 + i * 0.12,
+                }}
               />
             </span>
             <span className="mono hidden text-right text-[11.5px] text-text-3 sm:block">{r.where}</span>
@@ -235,7 +272,9 @@ function VoteCard() {
               role="radio"
               aria-checked={view === v}
               onClick={() => setView(v)}
-              className={`mono h-8 rounded-full px-3.5 text-[12px] transition-colors duration-150 ${view === v ? "bg-white/[0.1] text-text-1" : "text-text-2 hover:text-text-1"}`}
+              className={`mono h-8 rounded-full px-3.5 text-[12px] transition-colors duration-150 ${
+                view === v ? "bg-white/[0.1] text-text-1" : "text-text-2 hover:text-text-1"
+              }`}
             >
               {v === "public" ? "public view" : "ana's view"}
             </button>
@@ -251,7 +290,8 @@ function VoteCard() {
             </p>
             <p className="mt-1 text-[14px] leading-[21px] text-text-2">
               Pay Northwind Studio{" "}
-              {signer ? <span className="mono text-text-1">12,500 cUSDC</span> : <Cipher seed={handles[0]} length={10} className="text-[12px]" />} for the brand refresh.
+              {signer ? <span className="mono text-text-1">12,500 cUSDC</span> : <Cipher seed={handles[0]} length={10} className="text-[12px]" />} for the brand
+              refresh.
             </p>
           </div>
         </div>
@@ -286,8 +326,13 @@ function Cube({ x, h, label, sub, accent, delay }: { x: number; h: number; label
   const q = hw * 0.5;
   const by = 200;
   const top = by - h;
-  const T0 = `${x},${top - 2 * q}`, T1 = `${x + hw},${top - q}`, T2 = `${x},${top}`, T3 = `${x - hw},${top - q}`;
-  const B = `${x},${by}`, BL = `${x - hw},${by - q}`, BR = `${x + hw},${by - q}`;
+  const T0 = `${x},${top - 2 * q}`,
+    T1 = `${x + hw},${top - q}`,
+    T2 = `${x},${top}`,
+    T3 = `${x - hw},${top - q}`;
+  const B = `${x},${by}`,
+    BL = `${x - hw},${by - q}`,
+    BR = `${x + hw},${by - q}`;
   const fillTop = accent ? "url(#cube-accent)" : "rgba(255,255,255,0.16)";
   const fillL = accent ? "color-mix(in srgb, var(--color-accent) 70%, black)" : "rgba(255,255,255,0.07)";
   const fillR = accent ? "color-mix(in srgb, var(--color-accent-2) 55%, black)" : "rgba(255,255,255,0.04)";
@@ -325,10 +370,15 @@ function BitCard() {
   return (
     <div className="card p-5 text-left md:p-7">
       <div className="flex items-center justify-between">
-        <p className="mono text-[12px] text-text-2">what the count reveals</p>
+        <TypeIn text="what the count reveals" className="mono text-[12px] text-text-2" />
         <span className="mono text-[12px] text-text-1">1 bit</span>
       </div>
-      <svg viewBox="0 0 520 260" className="mt-4 w-full" role="img" aria-label="Three sealed votes are added and compared with the threshold while encrypted. Only the yes or no answer is made public.">
+      <svg
+        viewBox="0 0 520 260"
+        className="mt-4 w-full"
+        role="img"
+        aria-label="Three sealed votes are added and compared with the threshold while encrypted. Only the yes or no answer is made public."
+      >
         <defs>
           <linearGradient id="cube-accent" x1="0" x2="1" y1="0" y2="1">
             <stop offset="0" stopColor="var(--color-accent-2)" />
@@ -390,9 +440,18 @@ function PlateText({ shown }: { shown: number }) {
   return (
     <p className="max-w-[880px] px-6 text-center text-[30px] leading-[34px] tracking-[-1.2px] font-medium text-on-accent md:text-[56px] md:leading-[60px] md:tracking-[-2.4px]">
       {PLATE_WORDS.map((x, i) => (
-        <span key={i} className={`transition-opacity duration-500 ${x.s ? "serif" : ""}`} style={{ opacity: i < shown ? 1 : 0.14 }}>
-          {x.w}{" "}
-        </span>
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span
+            className={`inline-block transition-[opacity,filter] duration-700 ease-[var(--ease-out-quint)] ${x.s ? "serif pr-[0.06em]" : ""}`}
+            style={{
+              opacity: i < shown ? 1 : 0.14,
+              filter: i < shown ? "blur(0px)" : "blur(5px)",
+            }}
+          >
+            {x.w}
+          </span>
+        </Fragment>
       ))}
     </p>
   );
@@ -404,22 +463,35 @@ function Plate() {
   const [size, setSize] = useState({ w: 1100, h: 600 });
   const [shown, setShown] = useState(0);
   useEffect(() => {
-    const on = () => setSize({ w: Math.min(1180, window.innerWidth * 0.92), h: Math.min(640, window.innerHeight * 0.72) });
+    const on = () =>
+      setSize({
+        w: Math.min(1180, window.innerWidth * 0.92),
+        h: Math.min(640, window.innerHeight * 0.72),
+      });
     on();
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const keys = [0.02, 0.25, 0.75, 0.98];
-  const width = useTransform(scrollYProgress, keys, [64, size.w, size.w, 64]);
-  const height = useTransform(scrollYProgress, keys, [64, size.h, size.h, 64]);
-  const radius = useTransform(scrollYProgress, keys, [18, 44, 44, 18]);
-  const textOpacity = useTransform(scrollYProgress, [0.22, 0.3, 0.7, 0.78], [0, 1, 1, 0]);
-  const markOpacity = useTransform(scrollYProgress, [0.02, 0.15, 0.85, 0.98], [1, 0, 0, 1]);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setShown(Math.round(((v - 0.32) / 0.3) * PLATE_WORDS.length)));
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+  // Opens as a large rounded square rising into view, widens to the full plate, then folds back into a tile.
+  const start = Math.min(380, size.h * 0.62);
+  const keys = [0, 0.24, 0.7, 0.96];
+  const width = useTransform(scrollYProgress, keys, [start, size.w, size.w, 84]);
+  const height = useTransform(scrollYProgress, keys, [start, size.h, size.h, 84]);
+  const radius = useTransform(scrollYProgress, keys, [96, 44, 44, 24]);
+  const rise = useTransform(scrollYProgress, [0, 0.24], [size.h * 0.55, 0]);
+  const textOpacity = useTransform(scrollYProgress, [0.2, 0.28, 0.66, 0.74], [0, 1, 1, 0]);
+  const textBlur = useTransform(scrollYProgress, [0.2, 0.3, 0.64, 0.74], ["blur(16px)", "blur(0px)", "blur(0px)", "blur(16px)"]);
+  const markOpacity = useTransform(scrollYProgress, [0.1, 0.2, 0.8, 0.94], [0, 0, 0, 1]);
+  useMotionValueEvent(scrollYProgress, "change", (v) => setShown(Math.round(((v - 0.28) / 0.28) * PLATE_WORDS.length)));
 
   const caption = (
-    <p className="mono mt-8 text-center text-[12px] text-black/60">the approve count is never decrypted, not even after the vote</p>
+    <p className="mono mt-8 text-center text-[12px] text-black/60">
+      <TypeIn text="the approve count is never decrypted, not even after the vote" speed={50} />
+    </p>
   );
 
   if (reduced) {
@@ -436,16 +508,19 @@ function Plate() {
   }
 
   return (
-    <section ref={ref} className="relative h-[210vh]" aria-label="What Conclave does">
+    <section ref={ref} className="relative h-[230vh]" aria-label="What Conclave does">
       <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden">
-        <motion.div className="plate relative grid place-items-center overflow-hidden shadow-[0_40px_120px_-30px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]" style={{ width, height, borderRadius: radius }}>
+        <motion.div
+          className="plate relative grid place-items-center overflow-hidden shadow-[0_40px_120px_-30px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]"
+          style={{ width, height, borderRadius: radius, y: rise }}
+        >
           <motion.div style={{ opacity: markOpacity }} className="absolute inset-0 grid place-items-center" aria-hidden>
             <svg width="34" height="34" viewBox="0 0 24 24">
               <path d="M17.2 6.6A7.4 7.4 0 1 0 17.2 17.4" fill="none" stroke="#000" strokeWidth="2.8" strokeLinecap="round" />
               <circle cx="12.6" cy="12" r="2.6" fill="#000" />
             </svg>
           </motion.div>
-          <motion.div style={{ opacity: textOpacity }} className="flex flex-col items-center">
+          <motion.div style={{ opacity: textOpacity, filter: textBlur }} className="flex flex-col items-center">
             <span className="mb-8 grid h-14 w-14 place-items-center rounded-[16px] bg-black" aria-hidden>
               <svg width="28" height="28" viewBox="0 0 24 24">
                 <path d="M17.2 6.6A7.4 7.4 0 1 0 17.2 17.4" fill="none" stroke="var(--color-accent)" strokeWidth="2.8" strokeLinecap="round" />
@@ -484,7 +559,12 @@ function HubDiagram() {
               fill="var(--color-accent)"
               initial={{ cx: p.x, cy: p.y, opacity: 0 }}
               animate={{ cx: [p.x, 220], cy: [p.y, 115], opacity: [0, 1, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.55, ease: "easeInOut" }}
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                delay: i * 0.55,
+                ease: "easeInOut",
+              }}
             />
           )}
         </g>
@@ -542,7 +622,8 @@ function WhatLeaks() {
               <LockIcon /> Sealed, start to finish
             </h3>
             <p className="mt-3 max-w-[460px] text-[15px] leading-[23px] text-text-2">
-              The amount, each vote, the count and the balance are stored as ciphertext. Signers can open the amount, the balance and their own vote. Nobody can open the count.
+              The amount, each vote, the count and the balance are stored as ciphertext. Signers can open the amount, the balance and their own vote. Nobody can
+              open the count.
             </p>
             <div className="mt-6 flex-1">
               <HubDiagram />
@@ -614,10 +695,10 @@ function RunGrid() {
                         passed
                           ? "border-transparent bg-gradient-to-br from-accent-2 to-accent"
                           : key
-                            ? "border-white/25 bg-white/[0.16]"
-                            : hover === i
-                              ? "border-white/30 bg-white/[0.14]"
-                              : "border-line bg-white/[0.06]"
+                          ? "border-white/25 bg-white/[0.16]"
+                          : hover === i
+                          ? "border-white/30 bg-white/[0.14]"
+                          : "border-line bg-white/[0.06]"
                       }`}
                     />
                   </li>
@@ -732,7 +813,11 @@ function ProofBento() {
                         {shortHex(tx, 8, 6)}
                       </a>
                     </span>
-                    <span className={`mono shrink-0 rounded-full px-2.5 py-1 text-[11.5px] ${p.result === "passed" ? "bg-accent text-on-accent" : "border border-line-strong text-text-2"}`}>
+                    <span
+                      className={`mono shrink-0 rounded-full px-2.5 py-1 text-[11.5px] ${
+                        p.result === "passed" ? "bg-accent text-on-accent" : "border border-line-strong text-text-2"
+                      }`}
+                    >
                       {p.result}
                     </span>
                   </li>
@@ -741,7 +826,10 @@ function ProofBento() {
             </ul>
           </Reveal>
           <Reveal delay={0.12} className="card relative overflow-hidden p-6 md:p-7">
-            <div className="dot-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(70%_70%_at_70%_40%,#000,transparent)]" aria-hidden />
+            <div
+              className="dot-grid pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(70%_70%_at_70%_40%,#000,transparent)]"
+              aria-hidden
+            />
             <div className="relative">
               <p className="eyebrow">where it ran</p>
               <p className="mt-5 text-[22px] tracking-[-0.5px] font-medium">BSC testnet</p>
@@ -750,7 +838,12 @@ function ProofBento() {
                 <div className="flex justify-between gap-3">
                   <dt className="text-text-2">factory</dt>
                   <dd>
-                    <a href={`${EXPLORER}/address/${PROOF.factoryAddress}`} target="_blank" rel="noreferrer" className="mono link-quiet text-[12px] text-text-1">
+                    <a
+                      href={`${EXPLORER}/address/${PROOF.factoryAddress}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mono link-quiet text-[12px] text-text-1"
+                    >
                       {shortHex(PROOF.factoryAddress)}
                     </a>
                   </dd>
@@ -758,7 +851,12 @@ function ProofBento() {
                 <div className="flex justify-between gap-3">
                   <dt className="text-text-2">demo council</dt>
                   <dd>
-                    <a href={`${EXPLORER}/address/${PROOF.councilAddress}`} target="_blank" rel="noreferrer" className="mono link-quiet text-[12px] text-text-1">
+                    <a
+                      href={`${EXPLORER}/address/${PROOF.councilAddress}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mono link-quiet text-[12px] text-text-1"
+                    >
                       {shortHex(PROOF.councilAddress)}
                     </a>
                   </dd>
@@ -776,9 +874,21 @@ function ProofBento() {
 
 function WhoFor() {
   const cases = [
-    { who: "dao council", head: "The whale stops steering.", line: "Delegates judge the payment, because nobody can check how they voted." },
-    { who: "startup finance", head: "A junior can say no.", line: "Rejecting the founder's payment no longer needs a hard conversation afterwards." },
-    { who: "family office", head: "No vote becomes a feud.", line: "Siblings decide on a payout without anyone keeping score at dinner." },
+    {
+      who: "dao council",
+      head: "The whale stops steering.",
+      line: "Delegates judge the payment, because nobody can check how they voted.",
+    },
+    {
+      who: "startup finance",
+      head: "A junior can say no.",
+      line: "Rejecting the founder's payment no longer needs a hard conversation afterwards.",
+    },
+    {
+      who: "family office",
+      head: "No vote becomes a feud.",
+      line: "Siblings decide on a payout without anyone keeping score at dinner.",
+    },
   ];
   return (
     <section className="section-pad border-b border-line" aria-labelledby="who-title">
@@ -903,10 +1013,22 @@ function Footer() {
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
                 <span className="mono text-[12px] text-text-3">source and contracts</span>
                 <span className="flex gap-1.5">
-                  <a href={REPO_URL} target="_blank" rel="noreferrer" className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1" aria-label="GitHub repository">
+                  <a
+                    href={REPO_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1"
+                    aria-label="GitHub repository"
+                  >
                     gh
                   </a>
-                  <a href={`${EXPLORER}/address/${PROOF.councilAddress}`} target="_blank" rel="noreferrer" className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1" aria-label="Demo council on BscScan">
+                  <a
+                    href={`${EXPLORER}/address/${PROOF.councilAddress}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1"
+                    aria-label="Demo council on BscScan"
+                  >
                     bsc
                   </a>
                 </span>
@@ -951,7 +1073,9 @@ function Footer() {
             <span className="flex items-center gap-2.5 text-[15px] font-medium">
               <LogoMark size={24} /> Conclave
             </span>
-            <p className="mt-4 max-w-[360px] text-[15px] leading-[23px] text-text-2">Built for the BNB Privacy Hackathon, Zama track. Testnet software, no real funds.</p>
+            <p className="mt-4 max-w-[360px] text-[15px] leading-[23px] text-text-2">
+              Built for the BNB Privacy Hackathon, Zama track. Testnet software, no real funds.
+            </p>
             <p className="mono mt-4 text-[12px] text-text-3">fhevm 0.14 / erc-7984 / hardhat 3</p>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
@@ -976,8 +1100,16 @@ function Footer() {
                 h: "code",
                 l: [
                   { href: REPO_URL, t: "GitHub", ext: true },
-                  { href: `${EXPLORER}/address/${PROOF.factoryAddress}`, t: "Factory", ext: true },
-                  { href: `${EXPLORER}/address/${PROOF.councilAddress}`, t: "Demo council", ext: true },
+                  {
+                    href: `${EXPLORER}/address/${PROOF.factoryAddress}`,
+                    t: "Factory",
+                    ext: true,
+                  },
+                  {
+                    href: `${EXPLORER}/address/${PROOF.councilAddress}`,
+                    t: "Demo council",
+                    ext: true,
+                  },
                 ],
               },
             ].map((col) => (

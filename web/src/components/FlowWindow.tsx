@@ -55,7 +55,7 @@ function VoteNode({ name, sealed, active }: { name: string; sealed: boolean; act
         <span className="block text-[13px] leading-[16px] text-text-1">{name}</span>
         <span className="mono block text-[11px] leading-[15px] text-text-3">{sealed ? "vote sealed" : active ? "voting…" : "waiting"}</span>
       </span>
-      {sealed && <EnvelopeIcon width={14} height={14} className="ml-auto shrink-0 text-accent" />}
+      {sealed && <EnvelopeIcon width={14} height={14} className="ml-auto hidden shrink-0 text-accent sm:block" />}
     </div>
   );
 }

@@ -32,6 +32,10 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     background: var(--color-bg);
     color: var(--color-text-1);
@@ -382,10 +386,18 @@
   }
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     .flow-window {
-      transition: transform 900ms var(--ease-out-quint);
+      animation: flow-sway 11s ease-in-out infinite alternate;
     }
-    .flow-stage:hover .flow-window {
-      transform: rotateY(-9deg) rotateX(4deg) rotateZ(0.5deg);
+  }
+  @keyframes flow-sway {
+    0% {
+      transform: rotateY(-18deg) rotateX(8deg) rotateZ(1.2deg);
+    }
+    50% {
+      transform: rotateY(-12deg) rotateX(5deg) rotateZ(0.4deg);
+    }
+    100% {
+      transform: rotateY(-20deg) rotateX(6deg) rotateZ(1.6deg);
     }
   }
 

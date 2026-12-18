@@ -25,10 +25,10 @@ export function Reveal({
   return (
     <M
       className={className}
-      initial={{ opacity: 0, y: 16, filter: "blur(10px)" }}
+      initial={{ opacity: 0, y: 28, filter: "blur(18px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.85, ease: EASE, delay }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 1.3, ease: EASE, delay }}
     >
       {children}
     </M>
@@ -72,10 +72,10 @@ export function WordReveal({
             key={i}
             aria-hidden
             className={`inline-block ${x.serif ? "serif pr-[0.06em]" : ""} ${x.dim ? "text-text-2" : ""}`}
-            initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
+            initial={{ opacity: 0, y: "0.35em", filter: "blur(16px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.8, ease: EASE, delay: delay + i * 0.035 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 1.25, ease: EASE, delay: delay + i * 0.06 }}
           >
             {x.w}
           </motion.span>
@@ -119,13 +119,82 @@ export function SectionHead({
     <div className="grid items-end gap-6 text-center md:text-left lg:grid-cols-[1.25fr_1fr] lg:gap-16">
       <div>
         <Reveal>
-          <span className="tag">{tag}</span>
+          <span className="tag">
+            <TypeIn text={tag} />
+          </span>
         </Reveal>
         <WordReveal id={id} parts={parts} className="h2 mt-5 max-w-[720px] text-balance md:mt-6" />
       </div>
-      <Reveal delay={0.1} className="lg:justify-self-end">
+      <Reveal delay={0.35} className="lg:justify-self-end">
         <p className="mx-auto max-w-[400px] text-[16px] leading-[25px] text-text-2 md:mx-0">{body}</p>
       </Reveal>
     </div>
+  );
+}
+
+const DIGITS = "0123456789";
+
+/** Label that shuffles through digits before it settles, like a counter finding its place. */
+export function Scramble({ text, className = "", duration = 0.9, delay = 0 }: { text: string; className?: string; duration?: number; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const reduced = usePrefersReducedMotion();
+  const [shown, setShown] = useState(text);
+  useEffect(() => {
+    if (reduced || !inView) return;
+    let raf = 0;
+    const start = performance.now() + delay * 1000;
+    const tick = (now: number) => {
+      const t = (now - start) / (duration * 1000);
+      if (t >= 1) {
+        setShown(text);
+        return;
+      }
+      setShown(
+        text
+          .split("")
+          .map((ch, i) => (/[0-9]/.test(ch) && t < 0.4 + (i / text.length) * 0.6 ? DIGITS[Math.floor(Math.random() * 10)] : ch))
+          .join(""),
+      );
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduced, text, duration, delay]);
+  return (
+    <span ref={ref} className={className} aria-label={text}>
+      <span aria-hidden>{shown}</span>
+    </span>
+  );
+}
+
+/** Mono label that types itself in once it is on screen. Shows the full text under reduced motion. */
+export function TypeIn({ text, className = "", speed = 28, delay = 0 }: { text: string; className?: string; speed?: number; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduced = usePrefersReducedMotion();
+  const [n, setN] = useState(reduced ? text.length : 0);
+  useEffect(() => {
+    if (reduced) {
+      setN(text.length);
+      return;
+    }
+    if (!inView) return;
+    let id = 0;
+    const t0 = window.setTimeout(() => {
+      id = window.setInterval(() => setN((v) => (v >= text.length ? (window.clearInterval(id), v) : v + 1)), 1000 / speed);
+    }, delay * 1000);
+    return () => {
+      window.clearTimeout(t0);
+      window.clearInterval(id);
+    };
+  }, [inView, reduced, text, speed, delay]);
+  return (
+    <span ref={ref} className={className} aria-label={text}>
+      <span aria-hidden>{text.slice(0, n)}</span>
+      <span aria-hidden className="invisible">
+        {text.slice(n)}
+      </span>
+    </span>
   );
 }
