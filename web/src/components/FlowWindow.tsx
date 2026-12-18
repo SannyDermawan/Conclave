@@ -2,19 +2,31 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import replay from "../data/replay.bscTestnet.json";
 import { EXPLORER } from "../data/site";
-import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
-import { Cipher } from "./Cipher";
-import { EnvelopeIcon, LockIcon } from "./icons";
+import { shortHex, usePrefersReducedMotion } from "../lib/cipher";
+import { CheckIcon, ExternalIcon, LockIcon } from "./icons";
 import { EASE } from "./Reveal";
 
 /**
- * The hero window: one proposal moving through Conclave, drawn as a flow.
- * It is an illustration that loops; the run list at the bottom links to real BSC testnet transactions.
+ * The hero window: one payment moving through a Conclave council, told in plain words.
+ * It is an illustration that loops; the list at the bottom links to real BSC testnet transactions.
  */
 
-const STAGES = ["sealing amount", "Ana voting", "Ben voting", "Chen voting", "counting in the dark", "one bit public"] as const;
-const LAST = STAGES.length - 1;
-const VOTERS = ["Ana", "Ben", "Chen"];
+// 0 propose, 1-3 one signer voting each, 4 counting, 5 result
+const LAST = 5;
+const STEPS = ["Propose", "Vote", "Count", "Result"] as const;
+const VOTERS = [
+  { name: "Ana", tint: "from-accent-2 to-accent-2/55" },
+  { name: "Ben", tint: "from-accent-2 to-accent" },
+  { name: "Chen", tint: "from-accent to-accent/55" },
+];
+
+const HEADLINE = ["Ana asks to pay Northwind Studio", "Ana is voting", "Ben is voting", "Chen is voting", "Counting the votes privately", "Payment approved"];
+
+const RUNS = [
+  { i: 7, text: "Payment #1 approved and paid" },
+  { i: 12, text: "Payment #2 rejected, nothing paid" },
+  { i: 0, text: "Council created, 2 of 3 must approve" },
+];
 
 function useStage() {
   const reduced = usePrefersReducedMotion();
@@ -24,186 +36,224 @@ function useStage() {
       setStage(LAST);
       return;
     }
-    const id = window.setInterval(() => setStage((s) => (s >= LAST + 2 ? 0 : s + 1)), 1300);
+    const id = window.setInterval(() => setStage((s) => (s >= LAST + 2 ? 0 : s + 1)), 1400);
     return () => window.clearInterval(id);
   }, [reduced]);
   return Math.min(stage, LAST);
 }
 
-function Edge({ d, on }: { d: string; on: boolean }) {
+function stepOf(stage: number) {
+  if (stage === 0) return 0;
+  if (stage <= 3) return 1;
+  if (stage === 4) return 2;
+  return 3;
+}
+
+function Stepper({ stage }: { stage: number }) {
+  const at = stepOf(stage);
   return (
-    <>
-      <path d={d} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
-      <motion.path
-        d={d}
-        fill="none"
-        stroke="url(#flow-accent)"
-        strokeWidth="1.4"
-        initial={false}
-        animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}
-        transition={{ duration: 0.7, ease: EASE }}
-      />
-    </>
+    <ol className="flex items-center gap-1 sm:gap-1.5" aria-hidden>
+      {STEPS.map((s, i) => {
+        const done = i < at || stage === LAST;
+        const now = i === at && stage !== LAST;
+        return (
+          <li key={s} className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span
+              className={`flex h-8 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border px-2 text-[12px] sm:justify-start sm:px-2.5 sm:text-[12.5px] transition-colors duration-300 ${
+                now ? "border-accent/50 bg-accent/10 text-text-1" : done ? "border-white/10 bg-white/[0.04] text-text-1" : "border-line text-text-3"
+              }`}
+            >
+              <span
+                className={`hidden h-[18px] w-[18px] shrink-0 place-items-center rounded-full sm:grid text-[10px] font-medium ${
+                  done ? "bg-accent text-black" : now ? "bg-white text-black" : "bg-white/[0.08] text-text-2"
+                }`}
+              >
+                {done ? <CheckIcon width={10} height={10} /> : i + 1}
+              </span>
+              <span className="truncate">{s}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-function VoteNode({ name, sealed, active }: { name: string; sealed: boolean; active: boolean }) {
+function Avatar({ name, tint, size = 30 }: { name: string; tint: string; size?: number }) {
   return (
-    <div className={`node flex h-full items-center gap-2.5 px-3 transition-[border-color] duration-300 ${active ? "border-white/30" : ""}`}>
-      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/[0.08] text-[11px] text-text-1">{name[0]}</span>
-      <span className="min-w-0">
-        <span className="block text-[13px] leading-[16px] text-text-1">{name}</span>
-        <span className="mono block text-[11px] leading-[15px] text-text-3">{sealed ? "vote sealed" : active ? "voting…" : "waiting"}</span>
+    <span
+      className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br ${tint} font-medium text-black`}
+      style={{ width: size, height: size, fontSize: size * 0.42 }}
+    >
+      {name[0]}
+    </span>
+  );
+}
+
+function Dots() {
+  return (
+    <span className="inline-flex gap-0.5" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <motion.span
+          key={i}
+          className="h-1 w-1 rounded-full bg-accent"
+          animate={{ opacity: [0.25, 1, 0.25] }}
+          transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function VoterRow({ name, tint, state }: { name: string; tint: string; state: "waiting" | "voting" | "voted" }) {
+  return (
+    <div
+      className={`flex items-center gap-3 rounded-[14px] border px-3 py-2.5 transition-colors duration-300 ${
+        state === "voting" ? "border-accent/40 bg-accent/[0.06]" : "border-line bg-white/[0.02]"
+      }`}
+    >
+      <Avatar name={name} tint={tint} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] leading-[18px] text-text-1">{name}</span>
+        <span className="flex items-center gap-1.5 text-[12.5px] leading-[17px] text-text-3">
+          {state === "voted" ? (
+            <>
+              <LockIcon width={11} height={11} className="text-accent" /> Voted privately
+            </>
+          ) : state === "voting" ? (
+            <>
+              Choosing <Dots />
+            </>
+          ) : (
+            "Waiting"
+          )}
+        </span>
       </span>
-      {sealed && <EnvelopeIcon width={14} height={14} className="ml-auto hidden shrink-0 text-accent sm:block" />}
+      {state === "voted" && (
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-accent/15 text-accent">
+          <CheckIcon width={12} height={12} />
+        </span>
+      )}
     </div>
   );
 }
 
-function ResultChip({ show }: { show: boolean }) {
+function ResultPanel({ stage }: { stage: number }) {
+  const counting = stage === 4;
+  const done = stage === LAST;
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.span
-          initial={{ opacity: 0, y: 6, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="mono inline-flex h-7 items-center gap-2 rounded-full border border-line-strong bg-black/50 px-3 text-[11.5px] text-text-1"
-        >
-          <span className="status-dot" /> passed = true
-        </motion.span>
-      )}
-    </AnimatePresence>
+    <div className="flex h-full flex-col justify-center rounded-[16px] border border-line bg-white/[0.02] p-4 text-center">
+      <AnimatePresence mode="wait" initial={false}>
+        {done ? (
+          <motion.div
+            key="done"
+            initial={{ opacity: 0, scale: 0.92, filter: "blur(6px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="flex flex-col items-center"
+          >
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-black shadow-[0_0_32px_rgba(0,245,160,0.45)]">
+              <CheckIcon width={22} height={22} />
+            </span>
+            <p className="mt-3 text-[20px] font-medium tracking-[-0.4px] text-text-1">Approved</p>
+            <p className="mt-1 text-[12.5px] leading-[18px] text-text-2">Only the result is public. Nobody sees who voted what.</p>
+          </motion.div>
+        ) : counting ? (
+          <motion.div key="count" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-accent/40 bg-accent/10 text-accent">
+              <LockIcon width={18} height={18} />
+            </span>
+            <p className="mt-3 text-[16px] text-text-1">Counting privately</p>
+            <p className="mt-1 text-[12.5px] leading-[18px] text-text-3">The votes are added up while still encrypted.</p>
+          </motion.div>
+        ) : (
+          <motion.div key="wait" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
+            <span className="grid h-12 w-12 place-items-center rounded-full border border-line-strong text-text-3">
+              <LockIcon width={18} height={18} />
+            </span>
+            <p className="mt-3 text-[16px] text-text-2">Result</p>
+            <p className="mt-1 text-[12.5px] leading-[18px] text-text-3">Shown once everyone has voted.</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 export function FlowWindow() {
   const stage = useStage();
-  const [h] = useState(() => [randomHandle(), randomHandle()]);
-  const runs = [replay.txs[7], replay.txs[12], replay.txs[0]];
-  const counting = stage >= 4;
-  const done = stage >= LAST;
+  const voterState = (i: number) => (stage >= i + 2 ? "voted" : stage === i + 1 ? "voting" : "waiting");
 
   return (
-    <div className="window-frame overflow-hidden" role="group" aria-label="Illustration of one Conclave proposal">
+    <div className="window-frame overflow-hidden" role="group" aria-label="Illustration of one Conclave payment being approved">
       {/* Title row */}
-      <div className="flex h-12 items-center gap-3 border-b border-line px-4 text-[13px] md:px-5">
-        <span className="truncate text-text-2">Pay Northwind Studio</span>
-        <span className="hidden h-4 w-px bg-line-strong sm:block" aria-hidden />
-        <span className="mono hidden truncate text-[12px] text-text-1 sm:block">3 signers / 2 to pass</span>
-        <span className="mono ml-auto shrink-0 text-[12px] text-accent" aria-live="off">
-          {STAGES[stage]}
+      <div className="flex h-12 items-center gap-3 border-b border-line px-4 md:px-5">
+        <span className="flex gap-1.5" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         </span>
+        <span className="ml-2 truncate text-[13px] text-text-2">Studio treasury</span>
+        <span className="ml-auto shrink-0 rounded-full border border-line-strong px-2.5 py-0.5 text-[12px] text-text-2">2 of 3 must approve</span>
       </div>
 
-      <div className="flex">
-        {/* Step rail: shows which part of the flow is running. */}
-        <ol className="hidden w-12 shrink-0 flex-col items-center gap-2 border-r border-line py-4 sm:flex" aria-hidden>
-          {["seal", "vote", "count", "out"].map((s, i) => {
-            const on = (i === 0 && stage === 0) || (i === 1 && stage >= 1 && stage <= 3) || (i === 2 && stage === 4) || (i === 3 && done);
-            return (
-              <li
-                key={s}
-                className={`mono grid h-7 w-7 place-items-center rounded-[8px] border text-[10.5px] transition-colors duration-300 ${
-                  on ? "border-white/30 bg-white/[0.08] text-text-1" : "border-line text-text-3"
-                }`}
-              >
-                {i + 1}
-              </li>
-            );
-          })}
-        </ol>
+      <div className="space-y-4 p-4 md:p-5">
+        <Stepper stage={stage} />
 
-        <div className="min-w-0 flex-1 p-4 md:p-5">
-          {/* Wide graph */}
-          <div className="relative hidden h-[262px] sm:block">
-            <svg className="absolute inset-0 h-full w-full" viewBox="0 0 580 262" preserveAspectRatio="none" aria-hidden>
-              <defs>
-                <linearGradient id="flow-accent" x1="0" x2="1">
-                  <stop offset="0" stopColor="var(--color-accent-2)" />
-                  <stop offset="1" stopColor="var(--color-accent)" />
-                </linearGradient>
-              </defs>
-              {[34, 128, 222].map((y, i) => (
-                <Edge key={`a${y}`} d={`M150 128 C 180 128, 175 ${y}, 205 ${y}`} on={stage >= i + 1} />
-              ))}
-              {[34, 128, 222].map((y) => (
-                <Edge key={`b${y}`} d={`M335 ${y} C 360 ${y}, 355 128, 382 128`} on={stage >= 4} />
-              ))}
-            </svg>
+        {/* The payment being decided */}
+        <div className="flex flex-col items-start gap-3 rounded-[16px] border border-line bg-white/[0.03] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-[16px] font-medium tracking-[-0.2px] text-text-1">Pay Northwind Studio</p>
+            <p className="mt-0.5 text-[13px] text-text-3">Design work, invoice 12</p>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[12.5px] text-text-2">
+            <LockIcon width={12} height={12} className="text-accent" /> Amount hidden
+          </span>
+        </div>
 
-            <div className="node absolute left-0 top-[100px] h-[56px] w-[150px] px-3 py-2">
-              <p className="flex items-center gap-1.5 text-[13px] text-text-1">
-                <LockIcon width={12} height={12} /> Proposal #1
-              </p>
-              <Cipher seed={h[0]} length={12} className="block text-[11px] leading-[16px]" />
-            </div>
+        <p className="text-[13px] text-text-2" aria-live="off">
+          {HEADLINE[stage]}
+          {stage > 0 && stage < 4 && "…"}
+        </p>
 
-            {VOTERS.map((n, i) => (
-              <div key={n} className="absolute h-[50px] w-[130px]" style={{ left: 205, top: [9, 103, 197][i] }}>
-                <VoteNode name={n} sealed={stage >= i + 2} active={stage === i + 1} />
-              </div>
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="space-y-2">
+            {VOTERS.map((v, i) => (
+              <VoterRow key={v.name} name={v.name} tint={v.tint} state={voterState(i)} />
             ))}
-
-            <div className={`node absolute left-[382px] top-[98px] h-[60px] w-[196px] px-3 py-2 transition-[border-color] duration-300 ${counting && !done ? "border-white/30" : ""}`}>
-              <p className="text-[13px] text-text-1">Count in the dark</p>
-              <p className="mono text-[11px] leading-[16px] text-text-3">add votes · compare ≥ 2</p>
-            </div>
-            <div className="absolute left-[392px] top-[176px]">
-              <ResultChip show={done} />
-            </div>
-            <span className="mono absolute left-[392px] top-[214px] text-[11px] text-text-3">{done ? "score stays sealed" : counting ? <Cipher seed={h[1]} length={10} className="text-[11px]" /> : ""}</span>
           </div>
+          <ResultPanel stage={stage} />
+        </div>
 
-          {/* Tall graph for phones */}
-          <div className="flex flex-col items-center gap-3 sm:hidden">
-            <div className="node w-[170px] px-3 py-2 text-center">
-              <p className="flex items-center justify-center gap-1.5 text-[13px] text-text-1">
-                <LockIcon width={12} height={12} /> Proposal #1
-              </p>
-              <Cipher seed={h[0]} length={12} className="block text-[11px] leading-[16px]" />
-            </div>
-            <span className="h-4 w-px bg-line-strong" aria-hidden />
-            <div className="grid w-full grid-cols-3 gap-2">
-              {VOTERS.map((n, i) => (
-                <div key={n} className="h-[50px]">
-                  <VoteNode name={n} sealed={stage >= i + 2} active={stage === i + 1} />
-                </div>
-              ))}
-            </div>
-            <span className="h-4 w-px bg-line-strong" aria-hidden />
-            <div className="node w-[190px] px-3 py-2 text-center">
-              <p className="text-[13px] text-text-1">Count in the dark</p>
-              <p className="mono text-[11px] leading-[16px] text-text-3">add votes · compare ≥ 2</p>
-            </div>
-            <div className="h-7">
-              <ResultChip show={done} />
-            </div>
-          </div>
-
-          {/* Real runs */}
-          <div className="mt-3 border-t border-line pt-3">
-            <p className="eyebrow">last runs on bsc testnet</p>
-            <ul className="mt-2 space-y-1">
-              {runs.map((t) => (
+        {/* Real runs */}
+        <div className="border-t border-line pt-3">
+          <p className="text-[12.5px] text-text-3">Real runs on BSC testnet</p>
+          <ul className="mt-1.5 space-y-0.5">
+            {RUNS.map(({ i, text }) => {
+              const t = replay.txs[i];
+              return (
                 <li key={t.hash}>
                   <a
                     href={`${EXPLORER}/tx/${t.hash}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mono grid grid-cols-[1fr_auto] items-center gap-3 rounded-[8px] px-1.5 py-1 text-[12px] text-text-2 transition-colors duration-150 hover:bg-white/[0.04] hover:text-text-1"
+                    className="group grid grid-cols-[1fr_auto] items-center gap-3 rounded-[10px] px-2 py-1.5 text-[13px] text-text-2 transition-colors duration-150 hover:bg-white/[0.04] hover:text-text-1"
                   >
-                    <span className="flex min-w-0 items-center gap-2 truncate">
+                    <span className="flex min-w-0 items-center gap-2.5">
                       <span className="status-dot shrink-0" aria-hidden />
-                      <span className="truncate">{t.step}</span>
+                      <span className="truncate">{text}</span>
                     </span>
-                    <span className="text-text-3">{shortHex(t.hash, 6, 4)}</span>
+                    <span className="flex items-center gap-1.5 text-[12px] text-text-3 group-hover:text-accent">
+                      <span className="mono hidden sm:inline">{shortHex(t.hash, 4, 4)}</span>
+                      View
+                      <ExternalIcon width={11} height={11} />
+                    </span>
                   </a>
                 </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </div>

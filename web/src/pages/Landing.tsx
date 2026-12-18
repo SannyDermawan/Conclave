@@ -5,7 +5,7 @@ import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
 import { FlowWindow } from "../components/FlowWindow";
 import { Header, LogoMark } from "../components/Header";
-import { CheckIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
+import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PROOF, REPO_URL } from "../data/site";
@@ -43,7 +43,7 @@ export default function Landing() {
 function Hero({ onTry }: { onTry: () => void }) {
   return (
     <section className="relative overflow-x-clip" aria-labelledby="hero-title">
-      <div className="container-x relative grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-24 lg:pt-6">
+      <div className="container-x relative grid grid-cols-[minmax(0,1fr)] items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-24 lg:pt-6">
         <div className="text-center lg:text-left">
           <Reveal>
             <span className="tag-box">
@@ -87,7 +87,7 @@ function Hero({ onTry }: { onTry: () => void }) {
 function HeroWindow() {
   const reduced = usePrefersReducedMotion();
   return (
-    <div className="flow-stage relative">
+    <div className="flow-stage relative min-w-0">
       <motion.div
         style={{ transformStyle: "preserve-3d" }}
         initial={
@@ -770,83 +770,84 @@ function Try({ tableRef }: { tableRef: React.RefObject<CouncilTableHandle | null
 
 /* ------------------------------------------------------------------ Footer */
 
+const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?: boolean }[] }[] = [
+  {
+    h: "Product",
+    l: [
+      { to: "/app?mode=replay", t: "Replay the testnet run" },
+      { to: "/app?mode=preview", t: "Preview in browser" },
+      { to: "/app?mode=live", t: "Start a live council" },
+    ],
+  },
+  {
+    h: "Learn",
+    l: [
+      { href: "#how-it-works", t: "How it works" },
+      { href: "#what-leaks", t: "What stays private" },
+      { href: "#proof", t: "Proof" },
+    ],
+  },
+  {
+    h: "On chain",
+    l: [
+      { href: `${EXPLORER}/address/${PROOF.factoryAddress}`, t: "Factory contract", ext: true },
+      { href: `${EXPLORER}/address/${PROOF.councilAddress}`, t: "Demo council", ext: true },
+      { href: REPO_URL, t: "Source code", ext: true },
+    ],
+  },
+];
+
 function Footer() {
   return (
-    <footer className="border-t border-line pb-10 pt-10">
-      <div className="container-x">
-        <ul className="mono flex flex-col gap-2 text-[12px] text-text-3 md:flex-row md:justify-between">
-          <li className="flex items-center gap-2">
-            <span className="status-dot" aria-hidden /> bsc testnet · chain 97
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="status-dot" aria-hidden /> {PROOF.contractTests.passing} contract tests passing
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="status-dot" aria-hidden /> no backend, no database, no admin key
-          </li>
-        </ul>
-
-        <div className="mt-6 grid gap-10 border-t border-line pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <footer className="relative border-t border-line bg-black/40">
+      <div className="container-x py-14 md:py-16">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
           <div>
-            <span className="flex items-center gap-2.5 text-[15px] font-medium">
-              <LogoMark size={24} /> Conclave
-            </span>
-            <p className="mt-4 max-w-[360px] text-[15px] leading-[23px] text-text-2">
-              Built for the BNB Privacy Hackathon, Zama track. Testnet software, no real funds.
+            <Link to="/" className="flex w-fit items-center gap-2.5 text-[17px] font-medium" aria-label="Conclave home">
+              <LogoMark size={28} /> Conclave
+            </Link>
+            <p className="mt-5 max-w-[340px] text-[15px] leading-[23px] text-text-2">
+              A confidential multisig on BNB Chain. Signers decide together, each vote stays sealed, and only the result is public.
             </p>
-            <p className="mono mt-4 text-[12px] text-text-3">fhevm 0.14 / erc-7984 / hardhat 3</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["BSC testnet", "Zama fhEVM", "ERC-7984"].map((b) => (
+                <span key={b} className="rounded-full border border-line-strong px-3 py-1 text-[12px] text-text-2">
+                  {b}
+                </span>
+              ))}
+            </div>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-7 inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-[13px] text-text-1 transition-colors hover:border-white/30 hover:bg-white/[0.04]"
+            >
+              <GitHubIcon width={15} height={15} /> View on GitHub
+            </a>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-            {[
-              {
-                h: "product",
-                l: [
-                  { to: "/app?mode=replay", t: "Replay" },
-                  { to: "/app?mode=preview", t: "Preview" },
-                  { to: "/app?mode=live", t: "Live" },
-                ],
-              },
-              {
-                h: "learn",
-                l: [
-                  { href: "#how-it-works", t: "How it works" },
-                  { href: "#what-leaks", t: "What leaks" },
-                  { href: "#proof", t: "Proof" },
-                ],
-              },
-              {
-                h: "code",
-                l: [
-                  { href: REPO_URL, t: "GitHub", ext: true },
-                  {
-                    href: `${EXPLORER}/address/${PROOF.factoryAddress}`,
-                    t: "Factory",
-                    ext: true,
-                  },
-                  {
-                    href: `${EXPLORER}/address/${PROOF.councilAddress}`,
-                    t: "Demo council",
-                    ext: true,
-                  },
-                ],
-              },
-            ].map((col) => (
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3">
+            {FOOTER_COLS.map((col) => (
               <div key={col.h}>
-                <p className="mono text-[12px] text-text-3">{col.h}</p>
-                <ul className="mt-3 space-y-2 text-[14px]">
+                <p className="text-[13px] font-medium text-text-1">{col.h}</p>
+                <ul className="mt-4 space-y-3 text-[14px]">
                   {col.l.map((x) => (
                     <li key={x.t}>
-                      {"to" in x && x.to ? (
+                      {x.to ? (
                         <Link to={x.to} className="text-text-2 transition-colors hover:text-text-1">
                           {x.t}
                         </Link>
                       ) : (
                         <a
-                          href={(x as { href: string }).href}
-                          {...((x as { ext?: boolean }).ext ? { target: "_blank", rel: "noreferrer" } : {})}
-                          className="text-text-2 transition-colors hover:text-text-1"
+                          href={x.href}
+                          {...(x.ext ? { target: "_blank", rel: "noreferrer" } : {})}
+                          className="inline-flex items-center gap-1.5 text-text-2 transition-colors hover:text-text-1"
                         >
                           {x.t}
+                          {x.ext && (
+                            <span aria-hidden className="text-text-3">
+                              ↗
+                            </span>
+                          )}
                         </a>
                       )}
                     </li>
@@ -855,6 +856,16 @@ function Footer() {
               </div>
             ))}
           </nav>
+        </div>
+
+        <div className="mt-14 flex flex-col gap-4 border-t border-line pt-6 text-[13px] text-text-3 md:flex-row md:items-center md:justify-between">
+          <p>© 2026 Conclave. Built for the BNB Privacy Hackathon, Zama track.</p>
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="flex items-center gap-2">
+              <span className="status-dot" aria-hidden /> {PROOF.contractTests.passing} contract tests passing
+            </span>
+            <span>Testnet only. Not audited. No real money.</span>
+          </p>
         </div>
       </div>
     </footer>
