@@ -12,24 +12,84 @@ import { useEffect, useRef } from "react";
  */
 
 type Pt = [number, number];
-type Pose = { at: number; knot: number; p: [Pt, Pt, Pt, Pt] };
+type Pose = { at: number; knot: number; fan: number; p: [Pt, Pt, Pt, Pt] };
 
 // Curve poses in viewport units (0..1), keyed by scroll progress through the page.
+// The first pose is the hero: a wide arc that opens to the right and bends just left of the glass window.
 const POSES: Pose[] = [
-  { at: 0.0, knot: 0.36, p: [[0.5, 1.25], [0.06, 0.78], [0.58, 0.3], [1.18, -0.04]] },
-  { at: 0.08, knot: 0.42, p: [[0.36, 1.2], [0.2, 0.7], [0.66, 0.36], [1.16, -0.12]] },
-  { at: 0.22, knot: 0.5, p: [[-0.14, 1.05], [0.32, 0.7], [0.58, 0.3], [1.14, -0.02]] },
-  { at: 0.42, knot: 0.5, p: [[0.04, 1.2], [0.36, 0.56], [0.7, 0.4], [1.14, -0.14]] },
-  { at: 0.62, knot: 0.46, p: [[-0.16, 0.86], [0.26, 0.4], [0.62, 0.7], [1.16, 0.2]] },
-  { at: 0.84, knot: 0.52, p: [[-0.14, 0.66], [0.3, 0.12], [0.66, 0.64], [1.16, 0.24]] },
-  { at: 1.0, knot: 0.5, p: [[-0.14, 0.5], [0.32, 0.18], [0.7, 0.56], [1.16, 0.3]] },
+  {
+    at: 0.0,
+    knot: 0.5,
+    fan: 1.9,
+    p: [
+      [1.2, -0.12],
+      [0.23, 0.22],
+      [0.23, 0.9],
+      [1.2, 1.18],
+    ],
+  },
+  {
+    at: 0.12,
+    knot: 0.48,
+    fan: 1.2,
+    p: [
+      [1.16, -0.2],
+      [0.1, 0.3],
+      [0.3, 0.9],
+      [1.2, 1.1],
+    ],
+  },
+  {
+    at: 0.3,
+    knot: 0.5,
+    fan: 1,
+    p: [
+      [-0.14, 1.05],
+      [0.32, 0.7],
+      [0.58, 0.3],
+      [1.14, -0.02],
+    ],
+  },
+  {
+    at: 0.55,
+    knot: 0.5,
+    fan: 1,
+    p: [
+      [0.04, 1.2],
+      [0.36, 0.56],
+      [0.7, 0.4],
+      [1.14, -0.14],
+    ],
+  },
+  {
+    at: 0.8,
+    knot: 0.46,
+    fan: 1,
+    p: [
+      [-0.16, 0.86],
+      [0.26, 0.4],
+      [0.62, 0.7],
+      [1.16, 0.2],
+    ],
+  },
+  {
+    at: 1.0,
+    knot: 0.5,
+    fan: 1,
+    p: [
+      [-0.14, 0.5],
+      [0.32, 0.18],
+      [0.7, 0.56],
+      [1.16, 0.3],
+    ],
+  },
 ];
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-function poseAt(progress: number): { p: [Pt, Pt, Pt, Pt]; knot: number } {
+function poseAt(progress: number): { p: [Pt, Pt, Pt, Pt]; knot: number; fan: number } {
   let i = 0;
   while (i < POSES.length - 2 && progress > POSES[i + 1].at) i++;
   const a = POSES[i];
@@ -38,27 +98,30 @@ function poseAt(progress: number): { p: [Pt, Pt, Pt, Pt]; knot: number } {
   return {
     p: a.p.map((pa, k) => [lerp(pa[0], b.p[k][0], t), lerp(pa[1], b.p[k][1], t)]) as [Pt, Pt, Pt, Pt],
     knot: lerp(a.knot, b.knot, t),
+    fan: lerp(a.fan, b.fan, t),
   };
-}
-
-/** How crisp the strands are at a scroll position: sharp in the hero and the closing sections, soft between. */
-function sharpness(p: number) {
-  if (p < 0.05) return 1;
-  if (p < 0.13) return lerp(1, 0.05, smooth((p - 0.05) / 0.08));
-  if (p < 0.8) return 0.05;
-  if (p < 0.9) return lerp(0.05, 0.85, smooth((p - 0.8) / 0.1));
-  return 0.85;
 }
 
 function bezier(p: [Pt, Pt, Pt, Pt], t: number): Pt {
   const u = 1 - t;
-  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  const a = u * u * u,
+    b = 3 * u * u * t,
+    c = 3 * u * t * t,
+    d = t * t * t;
   return [a * p[0][0] + b * p[1][0] + c * p[2][0] + d * p[3][0], a * p[0][1] + b * p[1][1] + c * p[2][1] + d * p[3][1]];
 }
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.trim().replace("#", "");
-  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h,
+    16
+  );
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
@@ -84,10 +147,24 @@ export function LightStream() {
     const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const SOFT = 6; // the soft layer is drawn at 1/SOFT resolution
-    let w = 0, h = 0, dpr = 1, raf = 0, running = true;
+    let focus = -1;
+    const setFocus = (out: number) => {
+      const v = Math.round(out * 20) / 20;
+      if (v === focus) return;
+      focus = v;
+      canvas.style.filter = v > 0 ? `blur(${(v * 10).toFixed(1)}px)` : "";
+      canvas.style.opacity = String(1 - 0.45 * v);
+    };
+    let w = 0,
+      h = 0,
+      dpr = 1,
+      raf = 0,
+      running = true;
     let strands: { o: number; phase: number; alpha: number; width: number }[] = [];
     let sparks: { t: number; o: number; speed: number; size: number; drift: number }[] = [];
     let bokeh: { t: number; o: number; speed: number; r: number; a: number; drift: number }[] = [];
+    let stars: { x: number; y: number; r: number; a: number; tw: number }[] = [];
+    let streaks: { o: number; len: number; gap: number; speed: number; alpha: number }[] = [];
 
     const build = () => {
       const narrow = w < 768;
@@ -102,6 +179,20 @@ export function LightStream() {
         speed: 0.01 + Math.random() * 0.03,
         size: 0.5 + Math.random() * 1.5,
         drift: Math.random() * Math.PI * 2,
+      }));
+      stars = Array.from({ length: narrow ? 70 : 160 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.4 + Math.random() * 0.9,
+        a: 0.12 + Math.random() * 0.4,
+        tw: Math.random() * Math.PI * 2,
+      }));
+      streaks = Array.from({ length: narrow ? 14 : 34 }, () => ({
+        o: (Math.random() * 2 - 1) * 0.95,
+        len: 20 + Math.random() * 90,
+        gap: 120 + Math.random() * 380,
+        speed: 60 + Math.random() * 160,
+        alpha: 0.35 + Math.random() * 0.5,
       }));
       bokeh = Array.from({ length: narrow ? 10 : 22 }, () => ({
         t: Math.random(),
@@ -137,10 +228,13 @@ export function LightStream() {
     const draw = (time: number) => {
       const target = progress();
       shown = shown < 0 || reducedMq.matches ? target : shown + (target - shown) * 0.06;
-      const { p: pose, knot } = poseAt(shown);
+      const { p: pose, knot, fan } = poseAt(shown);
       const narrow = w < 768;
+      // Crisp only over the hero. Past it the stream fades and goes out of focus so the sections lead.
+      const heroOut = clamp(window.scrollY / (h * 0.75));
+      setFocus(heroOut);
       // On phones the stream runs under the copy, so it stays dimmer there.
-      const sharp = sharpness(shown) * (narrow ? 0.45 : 1);
+      const sharp = (1 - heroOut) * (narrow ? 0.3 : 1);
       const spread = Math.min(w, h) * (narrow ? 0.16 : 0.13);
       const tt = reducedMq.matches ? 0 : time / 1000;
 
@@ -151,19 +245,28 @@ export function LightStream() {
         const t = s / STEPS;
         const a = bezier(pose, Math.max(0, t - 0.005));
         const b = bezier(pose, Math.min(1, t + 0.005));
-        const dx = (b[0] - a[0]) * w, dy = (b[1] - a[1]) * h;
+        const dx = (b[0] - a[0]) * w,
+          dy = (b[1] - a[1]) * h;
         const len = Math.hypot(dx, dy) || 1;
         const p = bezier(pose, t);
         pts.push([p[0] * w, p[1] * h]);
         normals.push([-dy / len, dx / len]);
       }
       // Strands pinch together at the knot and fan out on both sides of it.
-      const pinch = (t: number) => 0.1 + 0.9 * Math.pow(clamp(Math.abs(t - knot) * 2.1), 0.85);
+      const pinch = (t: number) => 0.1 + 0.9 * fan * Math.pow(clamp(Math.abs(t - knot) * 2.1), 0.95);
 
       ctx.clearRect(0, 0, w, h);
 
+      // 0. A faint field of stars.
+      for (const st of stars) {
+        const a = st.a * (0.7 + 0.3 * Math.sin(tt * 1.3 + st.tw)) * (1 - 0.6 * heroOut);
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.fillRect(st.x * w, st.y * h, st.r, st.r);
+      }
+
       // 1. Soft aurora band: thick strokes on a small canvas, blurred, then scaled up.
-      const sw = soft.width, sh = soft.height;
+      const sw = soft.width,
+        sh = soft.height;
       sctx.clearRect(0, 0, sw, sh);
       sctx.filter = `blur(${narrow ? 5 : 7}px)`;
       sctx.globalCompositeOperation = "lighter";
@@ -197,7 +300,7 @@ export function LightStream() {
       }
       sctx.filter = "none";
       sctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 0.42 + 0.3 * (1 - sharp);
+      ctx.globalAlpha = 0.45 - 0.2 * heroOut;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(soft, 0, 0, w, h);
       ctx.globalAlpha = 1;
@@ -260,6 +363,27 @@ export function LightStream() {
         ctx.beginPath();
         ctx.arc(k[0], k[1], r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // Speed streaks: short bright dashes running out along the arc.
+      if (sharp > 0.02) {
+        for (const sk of streaks) {
+          ctx.beginPath();
+          for (let s = 0; s <= STEPS; s += 2) {
+            const t = s / STEPS;
+            const off = sk.o * spread * pinch(t);
+            const x = pts[s][0] + normals[s][0] * off;
+            const y = pts[s][1] + normals[s][1] * off;
+            if (s) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          }
+          ctx.setLineDash([sk.len, sk.gap]);
+          ctx.lineDashOffset = -tt * sk.speed;
+          ctx.strokeStyle = rgba(sk.o > 0 ? c1 : c2, sk.alpha * sharp);
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
       }
 
       // 4. Sparks riding the strands.

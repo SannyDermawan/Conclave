@@ -1,11 +1,11 @@
-import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cipher } from "../components/Cipher";
 import { CouncilTable, type CouncilTableHandle } from "../components/CouncilTable";
 import { FlowWindow } from "../components/FlowWindow";
 import { Header, LogoMark } from "../components/Header";
-import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
+import { CheckIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PROOF, REPO_URL } from "../data/site";
@@ -27,13 +27,9 @@ export default function Landing() {
         <Header />
         <main id="main">
           <Hero onTry={() => tableRef.current?.focusFirstVote()} />
-          <StackStrip />
-          <Intro />
           <Features />
-          <Plate />
           <WhatLeaks />
           <ProofBento />
-          <WhoFor />
           <Try tableRef={tableRef} />
         </main>
         <Footer />
@@ -47,7 +43,7 @@ export default function Landing() {
 function Hero({ onTry }: { onTry: () => void }) {
   return (
     <section className="relative overflow-x-clip" aria-labelledby="hero-title">
-      <div className="container-x relative grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-4 lg:pb-24 lg:pt-6">
+      <div className="container-x relative grid items-center gap-12 pb-20 pt-10 md:pt-16 lg:min-h-[calc(100svh-84px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pb-24 lg:pt-6">
         <div className="text-center lg:text-left">
           <Reveal>
             <span className="tag-box">
@@ -91,7 +87,7 @@ function Hero({ onTry }: { onTry: () => void }) {
 function HeroWindow() {
   const reduced = usePrefersReducedMotion();
   return (
-    <div className="flow-stage relative lg:-mr-[160px] xl:-mr-[240px]">
+    <div className="flow-stage relative">
       <motion.div
         style={{ transformStyle: "preserve-3d" }}
         initial={
@@ -121,73 +117,6 @@ function HeroWindow() {
         </div>
       </motion.div>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ Stack strip */
-
-const STACK = [
-  { code: "BSC", name: "bnb chain" },
-  { code: "97", name: "testnet" },
-  { code: "FHE", name: "zama fhevm" },
-  { code: "KMS", name: "key network" },
-  { code: "RLY", name: "relayer" },
-  { code: "7984", name: "erc-7984" },
-  { code: "cUSD", name: "cusdc mock" },
-  { code: "HH3", name: "hardhat 3" },
-];
-
-function StackStrip() {
-  const reduced = usePrefersReducedMotion();
-  const [on, setOn] = useState(2);
-  useEffect(() => {
-    if (reduced) return;
-    const id = window.setInterval(() => setOn((i) => (i + 1) % STACK.length), 1200);
-    return () => window.clearInterval(id);
-  }, [reduced]);
-  return (
-    <section aria-label="What Conclave runs on" className="border-b border-line">
-      <div className="container-x pb-14 pt-4 md:pb-20">
-        <Reveal>
-          <p className="mono text-center text-[12.5px] text-text-3 lg:text-left">
-            <TypeIn text="runs on bsc testnet with zama's fhe stack, and nothing else: no backend, no database" speed={60} />
-          </p>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <ul className="relative mt-8 grid grid-cols-4 gap-y-7 md:grid-cols-8">
-            <span
-              className="pointer-events-none absolute left-[6%] right-[6%] top-[22px] hidden border-t border-dashed border-line-strong md:block"
-              aria-hidden
-            />
-            {STACK.map((s, i) => (
-              <li key={s.code} className="relative flex flex-col items-center gap-2.5">
-                <span className="icon-tile" data-on={i === on}>
-                  {s.code}
-                </span>
-                <span className="mono text-[11.5px] text-text-3">{s.name}</span>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ Intro */
-
-function Intro() {
-  return (
-    <section className="section-pad border-b border-line" aria-labelledby="intro-title">
-      <div className="container-x">
-        <SectionHead
-          tag="the problem"
-          id="intro-title"
-          parts={[{ text: "Most of a vote is " }, { text: "pressure", serif: true }, { text: "." }]}
-          body="When every ballot is public, people vote with the loudest signer instead of their own judgement. Conclave keeps each vote sealed, so the only thing anyone reads is the outcome."
-        />
-      </div>
-    </section>
   );
 }
 
@@ -396,8 +325,14 @@ function BitCard() {
 
 function Features() {
   return (
-    <section id="how-it-works" className="scroll-mt-24 border-b border-line" aria-label="How it works">
+    <section id="how-it-works" className="scroll-mt-24 border-b border-line pt-16 md:pt-20" aria-labelledby="how-title">
       <div className="container-x">
+        <SectionHead
+          tag="how it works"
+          id="how-title"
+          parts={[{ text: "Most of a vote is " }, { text: "pressure", serif: true }, { text: "." }]}
+          body="When every ballot is public, people vote with the loudest signer instead of their own judgement. Conclave keeps the amount and each vote sealed, so the only thing anyone reads is the outcome."
+        />
         <FeatureRow
           n="01"
           title="Seal the amount"
@@ -421,122 +356,6 @@ function Features() {
     </section>
   );
 }
-
-/* ------------------------------------------------------------------ Plate */
-
-const PLATE_WORDS = [
-  { w: "The", s: false },
-  { w: "council", s: false },
-  { w: "learns", s: false },
-  { w: "its", s: false },
-  { w: "answer.", s: false },
-  { w: "Nobody", s: true },
-  { w: "learns", s: false },
-  { w: "the", s: false },
-  { w: "score.", s: false },
-];
-
-function PlateText({ shown }: { shown: number }) {
-  return (
-    <p className="max-w-[880px] px-6 text-center text-[30px] leading-[34px] tracking-[-1.2px] font-medium text-on-accent md:text-[56px] md:leading-[60px] md:tracking-[-2.4px]">
-      {PLATE_WORDS.map((x, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          <span
-            className={`inline-block transition-[opacity,filter] duration-700 ease-[var(--ease-out-quint)] ${x.s ? "serif pr-[0.06em]" : ""}`}
-            style={{
-              opacity: i < shown ? 1 : 0.14,
-              filter: i < shown ? "blur(0px)" : "blur(5px)",
-            }}
-          >
-            {x.w}
-          </span>
-        </Fragment>
-      ))}
-    </p>
-  );
-}
-
-function Plate() {
-  const reduced = usePrefersReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const [size, setSize] = useState({ w: 1100, h: 600 });
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    const on = () =>
-      setSize({
-        w: Math.min(1180, window.innerWidth * 0.92),
-        h: Math.min(640, window.innerHeight * 0.72),
-      });
-    on();
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, []);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  });
-  // Opens as a large rounded square rising into view, widens to the full plate, then folds back into a tile.
-  const start = Math.min(380, size.h * 0.62);
-  const keys = [0, 0.24, 0.7, 0.96];
-  const width = useTransform(scrollYProgress, keys, [start, size.w, size.w, 84]);
-  const height = useTransform(scrollYProgress, keys, [start, size.h, size.h, 84]);
-  const radius = useTransform(scrollYProgress, keys, [96, 44, 44, 24]);
-  const rise = useTransform(scrollYProgress, [0, 0.24], [size.h * 0.55, 0]);
-  const textOpacity = useTransform(scrollYProgress, [0.2, 0.28, 0.66, 0.74], [0, 1, 1, 0]);
-  const textBlur = useTransform(scrollYProgress, [0.2, 0.3, 0.64, 0.74], ["blur(16px)", "blur(0px)", "blur(0px)", "blur(16px)"]);
-  const markOpacity = useTransform(scrollYProgress, [0.1, 0.2, 0.8, 0.94], [0, 0, 0, 1]);
-  useMotionValueEvent(scrollYProgress, "change", (v) => setShown(Math.round(((v - 0.28) / 0.28) * PLATE_WORDS.length)));
-
-  const caption = (
-    <p className="mono mt-8 text-center text-[12px] text-black/60">
-      <TypeIn text="the approve count is never decrypted, not even after the vote" speed={50} />
-    </p>
-  );
-
-  if (reduced) {
-    return (
-      <section className="container-x section-pad" aria-label="What Conclave does">
-        <div className="plate grid min-h-[420px] place-items-center rounded-[44px] py-16">
-          <div>
-            <PlateText shown={PLATE_WORDS.length} />
-            {caption}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section ref={ref} className="relative h-[230vh]" aria-label="What Conclave does">
-      <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden">
-        <motion.div
-          className="plate relative grid place-items-center overflow-hidden shadow-[0_40px_120px_-30px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]"
-          style={{ width, height, borderRadius: radius, y: rise }}
-        >
-          <motion.div style={{ opacity: markOpacity }} className="absolute inset-0 grid place-items-center" aria-hidden>
-            <svg width="34" height="34" viewBox="0 0 24 24">
-              <path d="M17.2 6.6A7.4 7.4 0 1 0 17.2 17.4" fill="none" stroke="#000" strokeWidth="2.8" strokeLinecap="round" />
-              <circle cx="12.6" cy="12" r="2.6" fill="#000" />
-            </svg>
-          </motion.div>
-          <motion.div style={{ opacity: textOpacity, filter: textBlur }} className="flex flex-col items-center">
-            <span className="mb-8 grid h-14 w-14 place-items-center rounded-[16px] bg-black" aria-hidden>
-              <svg width="28" height="28" viewBox="0 0 24 24">
-                <path d="M17.2 6.6A7.4 7.4 0 1 0 17.2 17.4" fill="none" stroke="var(--color-accent)" strokeWidth="2.8" strokeLinecap="round" />
-                <circle cx="12.6" cy="12" r="2.6" fill="var(--color-accent)" />
-              </svg>
-            </span>
-            <PlateText shown={shown} />
-            {caption}
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ What leaks */
 
 const SEALED = ["amount", "votes", "count", "balance"];
 
@@ -872,50 +691,6 @@ function ProofBento() {
 
 /* ------------------------------------------------------------------ Who it is for */
 
-function WhoFor() {
-  const cases = [
-    {
-      who: "dao council",
-      head: "The whale stops steering.",
-      line: "Delegates judge the payment, because nobody can check how they voted.",
-    },
-    {
-      who: "startup finance",
-      head: "A junior can say no.",
-      line: "Rejecting the founder's payment no longer needs a hard conversation afterwards.",
-    },
-    {
-      who: "family office",
-      head: "No vote becomes a feud.",
-      line: "Siblings decide on a payout without anyone keeping score at dinner.",
-    },
-  ];
-  return (
-    <section className="section-pad border-b border-line" aria-labelledby="who-title">
-      <div className="container-x">
-        <SectionHead
-          tag="who it is for"
-          id="who-title"
-          parts={[{ text: "Open ballots make people " }, { text: "follow", serif: true }, { text: "." }]}
-          body="Any small group that holds money together and decides by vote. These are the situations Conclave was designed around, not customer quotes."
-        />
-        <ul className="mt-12 grid gap-10 border-t border-line pt-10 md:mt-16 md:grid-cols-3 md:gap-8">
-          {cases.map((c, i) => (
-            <Reveal as="li" key={c.who} delay={i * 0.08} className="text-center md:text-left">
-              <p className="eyebrow">{c.who}</p>
-              <p className="mt-4 text-[26px] leading-[30px] tracking-[-0.8px] font-medium md:text-[30px] md:leading-[34px]">{c.head}</p>
-              <span className="mx-auto mt-6 block h-px w-6 bg-line-strong md:mx-0" aria-hidden />
-              <p className="mx-auto mt-6 max-w-[320px] text-[15px] leading-[23px] text-text-2 md:mx-0">{c.line}</p>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ Try it */
-
 const MODES = [
   {
     id: "preview",
@@ -997,66 +772,9 @@ function Try({ tableRef }: { tableRef: React.RefObject<CouncilTableHandle | null
 
 function Footer() {
   return (
-    <footer className="pb-10">
+    <footer className="border-t border-line pb-10 pt-10">
       <div className="container-x">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <Reveal className="card relative flex min-h-[300px] flex-col justify-between overflow-hidden p-6 md:p-7">
-            <svg className="pointer-events-none absolute -right-10 top-4 h-[220px] w-[220px] text-white/[0.04]" viewBox="0 0 24 24" aria-hidden>
-              <path d="M17.2 6.6A7.4 7.4 0 1 0 17.2 17.4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-              <circle cx="12.6" cy="12" r="2.6" fill="currentColor" />
-            </svg>
-            <span className="flex items-center gap-2.5 text-[17px] font-medium">
-              <LogoMark /> Conclave
-            </span>
-            <div className="relative">
-              <p className="max-w-[300px] text-[18px] leading-[26px] text-text-1">A confidential multisig for the work that should stay between signers.</p>
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
-                <span className="mono text-[12px] text-text-3">source and contracts</span>
-                <span className="flex gap-1.5">
-                  <a
-                    href={REPO_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1"
-                    aria-label="GitHub repository"
-                  >
-                    gh
-                  </a>
-                  <a
-                    href={`${EXPLORER}/address/${PROOF.councilAddress}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mono grid h-8 min-w-8 place-items-center rounded-[8px] border border-line-strong px-2 text-[11.5px] text-text-2 hover:text-text-1"
-                    aria-label="Demo council on BscScan"
-                  >
-                    bsc
-                  </a>
-                </span>
-              </div>
-            </div>
-          </Reveal>
-          <Reveal delay={0.06} className="cta-plate flex min-h-[300px] flex-col justify-between rounded-[var(--radius-card)] p-6 md:p-8">
-            <p className="mono text-[12px] text-black/60">what now</p>
-            <div>
-              <h2 className="text-[34px] leading-[38px] tracking-[-1.4px] font-medium md:text-[42px] md:leading-[46px]">
-                Open the <span className="serif">council</span>.
-              </h2>
-              <p className="mt-3 max-w-[460px] text-[15px] leading-[23px] text-black/70">
-                Replay the real testnet run, or connect a test wallet and start your own council. Testnet only, no real money.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                <Link to="/app" className="btn btn-on-accent">
-                  Open app
-                </Link>
-                <a href={REPO_URL} target="_blank" rel="noreferrer" className="btn btn-outline-dark">
-                  <GitHubIcon /> Read the code
-                </a>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-
-        <ul className="mono mt-10 flex flex-col gap-2 text-[12px] text-text-3 md:flex-row md:justify-between">
+        <ul className="mono flex flex-col gap-2 text-[12px] text-text-3 md:flex-row md:justify-between">
           <li className="flex items-center gap-2">
             <span className="status-dot" aria-hidden /> bsc testnet · chain 97
           </li>
@@ -1137,10 +855,6 @@ function Footer() {
               </div>
             ))}
           </nav>
-        </div>
-        <div className="mono mt-10 flex flex-col justify-between gap-2 border-t border-line pt-6 text-[12px] text-text-3 sm:flex-row">
-          <span>source on GitHub</span>
-          <span>built on BNB Chain and Zama</span>
         </div>
       </div>
     </footer>
