@@ -206,11 +206,16 @@ async function main() {
   const period = isLocal ? 3600 : 75;
 
   // 4. Proposal 1: 12.5 cUSDC. Ana and Ben approve, Chen rejects. Passes and pays.
-  const p1 = await conclave.propose(ctx.ana, council, { to: recipient.address, amount: 12_500_000n, memo: "Design work, invoice 12", votingPeriodSeconds: period });
+  // Proposal 1 gets a one-day window; it closes early because every signer votes.
+  const p1 = await conclave.propose(ctx.ana, council, { to: recipient.address, amount: 12_500_000n, memo: "Design work, invoice 12", votingPeriodSeconds: isLocal ? period : 86_400 });
   record("propose #1", p1.hash, ana.address);
   record("vote #1 (Ana, sealed)", (await conclave.vote(ctx.ana, council, p1.id, true)).hash, ana.address);
   record("vote #1 (Ben, sealed)", (await conclave.vote(ctx.ben, council, p1.id, true)).hash, ben.address);
   record("vote #1 (Chen, sealed)", (await conclave.vote(ctx.chen, council, p1.id, false)).hash, chen.address);
+  // All three signers voted, so #1 can be counted now, well before its one-day deadline.
+  record(`close #${p1.id} (all voted)`, (await conclave.close(ctx.chen, council, p1.id)).hash, chen.address);
+  const fin1 = await conclave.finalize(ctx.chen, council, p1.id);
+  record(`finalize #${p1.id} (${fin1.passed ? "passed" : "rejected"})`, fin1.hash, chen.address);
 
   // 5. Proposal 2: 30 cUSDC. Only Ana approves, Ben rejects, Chen does not vote. Fails, pays nothing.
   const p2 = await conclave.propose(ctx.ben, council, { to: recipient.address, amount: 30_000_000n, memo: "Conference booth", votingPeriodSeconds: period });
@@ -223,13 +228,11 @@ async function main() {
   const mine = await conclave.decryptForMe(ctx.chen, [{ handle: myVote, contract: council }]);
   console.log(`  Chen reads own vote on #1: ${mine[myVote] ? "approve" : "reject"}`);
 
-  // 6. Count after the deadline, then finalize with the KMS-signed result.
+  // 6. #2: Chen never votes, so counting waits for the deadline. Then finalize with the KMS-signed result.
   await waitPastDeadline(council, p2.id);
-  for (const id of [p1.id, p2.id]) {
-    record(`close #${id}`, (await conclave.close(ctx.chen, council, id)).hash, chen.address);
-    const fin = await conclave.finalize(ctx.chen, council, id);
-    record(`finalize #${id} (${fin.passed ? "passed" : "rejected"})`, fin.hash, chen.address);
-  }
+  record(`close #${p2.id} (deadline passed)`, (await conclave.close(ctx.chen, council, p2.id)).hash, chen.address);
+  const fin2 = await conclave.finalize(ctx.chen, council, p2.id);
+  record(`finalize #${p2.id} (${fin2.passed ? "passed" : "rejected"})`, fin2.hash, chen.address);
 
   // 7. What each signer can see afterwards.
   const r1 = await conclave.readProposal(publicClient as never, council, p1.id);

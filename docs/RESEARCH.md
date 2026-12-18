@@ -134,7 +134,7 @@ Result: no exact match. Building continues.
 Once the hosts were allowed, these were checked on Dec 18, 2026:
 
 - USDCMock has an open `mint(address,uint256)`; cUSDCMock wraps 1:1 and has 6 decimals.
-- ConclaveFactory deployed at `0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93`.
+- ConclaveFactory deployed at `0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF`. An earlier factory, `0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93`, only allowed counting after the deadline; the PRD allows counting once every signer has voted, so the contract was changed and redeployed.
 - The full flow ran on chain from Node: one proposal passed and paid, one was rejected and paid nothing, a signer read back their own vote, and a signer decrypted the treasury balance. Hashes are in the README.
 - The same flow ran from the browser in Live mode with an injected test wallet, including encryption in a Web Worker, public decryption for `finalize`, and user decryption with a signed permit.
 

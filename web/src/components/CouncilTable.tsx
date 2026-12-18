@@ -217,7 +217,7 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
       {/* Count */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-5">
         <p className="text-[13px] leading-[20px] text-text-2">
-          {phase === "done" ? "The score is never shown. Only the result comes out." : "On chain, counting opens after the voting deadline."}
+          {phase === "done" ? "The score is never shown. Only the result comes out." : "On chain, counting opens once everyone has voted or the deadline passes."}
         </p>
         {phase === "done" ? (
           <button type="button" className="btn btn-secondary btn-sm" onClick={onReset}>

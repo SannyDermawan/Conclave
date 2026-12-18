@@ -63,11 +63,12 @@ export default function Landing() {
                   Open app <ArrowRightIcon />
                 </Link>
               </div>
-              <p className="mt-6 text-[13px] text-text-3">
-                {PROOF.factoryAddress ? "Live on BSC testnet with Zama confidential contracts." : "Built for BSC testnet with Zama confidential contracts."}
+              <p className="mt-6 max-w-[440px] text-[13px] leading-[20px] text-text-3">
+                The council here is a simulated Preview. The contracts run on BSC testnet, and the app replays a real run.
               </p>
             </div>
             <div className="lg:col-span-7" id="council">
+              <p className="chip mb-3 w-fit">Preview · simulated, nothing on-chain</p>
               <CouncilTable ref={tableRef} />
             </div>
           </div>
@@ -174,7 +175,7 @@ const STEPS = [
   },
   {
     title: "Count in the dark",
-    body: "After the deadline the contract adds the encrypted votes and compares the total with the threshold, all on ciphertext.",
+    body: "Once everyone has voted, or the deadline passes, the contract adds the encrypted votes and compares the total with the threshold, all on ciphertext.",
   },
   {
     title: "Reveal one bit",
@@ -481,7 +482,7 @@ function Closing() {
             <li>Signers and threshold are fixed when a council is created.</li>
             <li>One token per council: Zama's cUSDC mock on BSC testnet.</li>
             <li>A passed payment larger than the balance moves zero instead of failing.</li>
-            <li>Counting waits for the deadline. There is no early execution.</li>
+            <li>Counting opens only when every signer has voted or the deadline has passed. Nothing pays out before that.</li>
           </ul>
         </div>
       </div>

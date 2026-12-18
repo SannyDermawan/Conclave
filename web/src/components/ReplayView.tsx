@@ -44,6 +44,8 @@ function prettyLabel(step: string): string {
   if (m) return `Propose payment #${m[1]}`;
   m = step.match(/^vote #(\d+) \((\w+)/);
   if (m) return `${m[2]} votes on #${m[1]}, vote sealed`;
+  m = step.match(/^close #(\d+) \(all voted\)/);
+  if (m) return `Count #${m[1]} early: all 3 voted`;
   m = step.match(/^close #(\d+)/);
   if (m) return `Count #${m[1]} on ciphertext`;
   m = step.match(/^finalize #(\d+) \((\w+)\)/);
@@ -54,8 +56,8 @@ function prettyLabel(step: string): string {
 const STEPS: Step[] = (() => {
   const out: Step[] = [];
   for (const t of replay.txs) {
-    if (t.step.startsWith("close #") && !out.some((s) => s.kind === "pause")) {
-      out.push({ kind: "pause", label: "Voting window closes. Nobody can count before this." });
+    if (t.step.includes("(deadline passed)")) {
+      out.push({ kind: "pause", label: "Voting window on #2 closes. Chen never voted, so that counts as Reject." });
     }
     out.push({ kind: "tx", label: t.step, hash: t.hash as Hex, from: t.from as Address, who: t.step.startsWith("close") || t.step.startsWith("finalize") ? "anyone" : nameOf(t.from) });
   }

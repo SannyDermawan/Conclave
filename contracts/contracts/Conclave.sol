@@ -155,11 +155,16 @@ contract Conclave {
         emit Voted(id, msg.sender);
     }
 
-    /// @notice After the deadline, compare the encrypted tally with the threshold and mark
-    ///         only the pass/fail bit for public decryption. Signers who did not vote count as Reject.
+    /// @notice Once every signer has voted, or the deadline has passed, compare the encrypted tally
+    ///         with the threshold and mark only the pass/fail bit for public decryption.
+    ///         Signers who did not vote count as Reject. Anyone may call it.
+    /// @dev Who voted is already public through `hasVoted` and the `Voted` event, so closing early
+    ///      when everyone has voted reveals nothing new.
     function close(uint256 id) external {
         Proposal storage p = _requireStage(id, Stage.Voting);
-        if (block.timestamp < p.deadline) revert VotingStillOpen(id, p.deadline);
+        if (block.timestamp < p.deadline && p.voters < _signers.length) {
+            revert VotingStillOpen(id, p.deadline);
+        }
 
         ebool passed = FHE.ge(p.yes, threshold);
         FHE.allowThis(passed);

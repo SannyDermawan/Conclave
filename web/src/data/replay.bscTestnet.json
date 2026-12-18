@@ -2,8 +2,8 @@
   "network": "bscTestnet",
   "chainId": 97,
   "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
-  "factory": "0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93",
-  "council": "0xb9975Be57D744aBE81CE158e67AFE7eDCeAFd351",
+  "factory": "0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF",
+  "council": "0x08eaDCe87f5CFb03349773Eb869360147DAac576",
   "signers": {
     "ana": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3",
     "ben": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB",
@@ -32,69 +32,69 @@
   "txs": [
     {
       "step": "create council (2 of 3)",
-      "hash": "0x0475cbfb2a2ff194eeb23282ee39695080026d0b8b539e4e311f5fa8fffbf539",
+      "hash": "0x180195cbed1abcf783c9a3dc588b23cda986906ad9ccc0af27650d319000c94f",
       "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
     },
     {
       "step": "fund treasury (amount sealed)",
-      "hash": "0x31f18bdbbce693ae244e26bbf78284a1faf505d7aa0547b8bad950bcda0fc201",
+      "hash": "0xc8f66f9cd2620d23ff35946f7f8c4eac3c604516eced8f4018caa1e29e71b658",
       "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
     },
     {
       "step": "propose #1",
-      "hash": "0x41a7f228d267efc579f3255932b6ad6635e568f785dd3252335ebcc0b619e3fc",
+      "hash": "0x40723cecb0df888d0b5a75623e41111531a72970835e7754794e3f44c4002beb",
       "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
     },
     {
       "step": "vote #1 (Ana, sealed)",
-      "hash": "0x973149b8310097b8399292b0e5aa44ef05c276d7e430ca03f830abb48429bed3",
+      "hash": "0x8dc8a5e335a961d057bc83fbe50a18085eafd6dd94e263b2a1d402209b1f98aa",
       "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
     },
     {
       "step": "vote #1 (Ben, sealed)",
-      "hash": "0x66ab8edfd6679b2b77cf53037dc1ded72c9a59f9dc9d9882c38af01565541ad1",
+      "hash": "0x91950d8e9c81190189ed238624d06e296d135e31ec775ece21008393406b9fe6",
       "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
     },
     {
       "step": "vote #1 (Chen, sealed)",
-      "hash": "0x54f5d2360f82357c48f0ea2b2b0dcf16f264fa023fae3a99773b15212f8a2306",
+      "hash": "0x79e6c1ecbb739e11b17c1b3e9b55509dca4c2c5c3adda5d587aceeb0f2ae3ee5",
       "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
     },
     {
-      "step": "propose #2",
-      "hash": "0x02d21eb30c725a0056a0c2bff8ad547eaaeaf8ef5343aacaa98c3d039f7af3e3",
-      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
-    },
-    {
-      "step": "vote #2 (Ana, sealed)",
-      "hash": "0x8a8d9e6a73f5e8b664621092209cd9b30d17b6ac3981a90d3ade98a189b26546",
-      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
-    },
-    {
-      "step": "vote #2 (Ben, sealed)",
-      "hash": "0xf5ad72c50f3f7e6cd0cb2dbedc3e929a2b30f49ee560dd91fd4f4d15b54f3d61",
-      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
-    },
-    {
-      "step": "close #1",
-      "hash": "0x5261cebf84d8d1c22b3be3bcd7cf70440ffd57e96163dec2e04ac0a3fbab8946",
+      "step": "close #1 (all voted)",
+      "hash": "0x06063640b5f3ece0ba8276f064d8a0a0d3797fcfa68ddad8078ddf8f54e68a8d",
       "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
     },
     {
       "step": "finalize #1 (passed)",
-      "hash": "0x4ddb99445d826c1457ab1446dd147ce7b77a4eda46abb15f1b318593126966a0",
+      "hash": "0xaf0dceb24decce6637ec75fe9fbce24661f5705624da236e69774a6d63bcac48",
       "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
     },
     {
-      "step": "close #2",
-      "hash": "0xdf04f8675522438403124c50182fb2040ed31c5fe7059f52f9493b06cb70ee9c",
+      "step": "propose #2",
+      "hash": "0xd1aa605994d3a874a96abd62db16b2a68cfe504a7cbe8d50118a592b8786db22",
+      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
+    },
+    {
+      "step": "vote #2 (Ana, sealed)",
+      "hash": "0x860df15290d9333320dc6bb5b0fae2765d4985b8436d27cfd46845e0a9ce167e",
+      "from": "0xD78D3DfEC2b2e608d9AC1D766d2Cce31ED1B5bc3"
+    },
+    {
+      "step": "vote #2 (Ben, sealed)",
+      "hash": "0x14641349659a7419b2699d9575fa4149a24bbb789ee36c0940973efffd8c6ae5",
+      "from": "0x4D9233cF3958455f342B9c97905cdfC73DccE1FB"
+    },
+    {
+      "step": "close #2 (deadline passed)",
+      "hash": "0x2b96a96e29ebc4dd2d4fd19a980f43cf040980bb1d50789d59d1043b6c8ebb0b",
       "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
     },
     {
       "step": "finalize #2 (rejected)",
-      "hash": "0x293f8087aca10b38b37770c5edc19cea1ec8f2c58303a2284c531db7464af789",
+      "hash": "0x526c463eb6d772a1a8f6456cd4b4ac238a45a1807371fec586419e0133fff085",
       "from": "0x946386aa7dBF67e2BbEbac30357311124a94C230"
     }
   ],
-  "recordedAt": "2026-12-18T02:41:31.587Z"
+  "recordedAt": "2026-12-18T03:17:58.760Z"
 }

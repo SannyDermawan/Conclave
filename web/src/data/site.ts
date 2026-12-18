@@ -3,13 +3,13 @@ export const REPO_URL = "https://github.com/SannyDermawan/Conclave";
 
 export const PROOF = {
   /** From `npm test` on the latest commit. Update when the suite changes. */
-  contractTests: { passing: 21, failing: 0 },
+  contractTests: { passing: 22, failing: 0 },
   /** Filled in after the first BSC testnet deployment. Empty means nothing is claimed yet. */
   network: "BSC testnet (chain 97)",
-  councilAddress: "0xb9975Be57D744aBE81CE158e67AFE7eDCeAFd351" as string,
-  factoryAddress: "0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93" as string,
-  passedProposalTx: "0x4ddb99445d826c1457ab1446dd147ce7b77a4eda46abb15f1b318593126966a0" as string,
-  rejectedProposalTx: "0x293f8087aca10b38b37770c5edc19cea1ec8f2c58303a2284c531db7464af789" as string,
+  councilAddress: "0x08eaDCe87f5CFb03349773Eb869360147DAac576" as string,
+  factoryAddress: "0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF" as string,
+  passedProposalTx: "0xaf0dceb24decce6637ec75fe9fbce24661f5705624da236e69774a6d63bcac48" as string,
+  rejectedProposalTx: "0x526c463eb6d772a1a8f6456cd4b4ac238a45a1807371fec586419e0133fff085" as string,
 };
 
 export const EXPLORER = "https://testnet.bscscan.com";

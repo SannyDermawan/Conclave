@@ -163,13 +163,27 @@ describe("Conclave", function () {
       await expect(castVote(conclave, conclaveAddress, ctx.bob, id, true)).to.be.revertedWithCustomError(conclave, "VotingEnded");
     });
 
-    it("rejects closing before the deadline, even when everyone already voted", async function () {
+    it("rejects closing before the deadline while a signer has not voted", async function () {
+      const ctx = await networkHelpers.loadFixture(deployFixture);
+      const { conclave, conclaveAddress } = await createConclave(ctx, [ctx.alice.address, ctx.bob.address, ctx.carol.address], 2);
+      const id = await propose(conclave, conclaveAddress, ctx.alice, ctx.recipient.address, 5n);
+      await expect(conclave.close(id)).to.be.revertedWithCustomError(conclave, "VotingStillOpen");
+      await (await castVote(conclave, conclaveAddress, ctx.alice, id, true)).wait();
+      await (await castVote(conclave, conclaveAddress, ctx.bob, id, true)).wait();
+      // Two of three approvals already meet the threshold, but Carol can still vote, so counting stays closed.
+      await expect(conclave.close(id)).to.be.revertedWithCustomError(conclave, "VotingStillOpen");
+    });
+
+    it("lets anyone close before the deadline once every signer voted, and only once", async function () {
       const ctx = await networkHelpers.loadFixture(deployFixture);
       const { conclave, conclaveAddress } = await createConclave(ctx, [ctx.alice.address, ctx.bob.address], 2);
       const id = await propose(conclave, conclaveAddress, ctx.alice, ctx.recipient.address, 5n);
       await (await castVote(conclave, conclaveAddress, ctx.alice, id, true)).wait();
       await (await castVote(conclave, conclaveAddress, ctx.bob, id, true)).wait();
-      await expect(conclave.close(id)).to.be.revertedWithCustomError(conclave, "VotingStillOpen");
+      await expect(conclave.connect(ctx.outsider).close(id)).to.emit(conclave, "Closed");
+      expect((await conclave.getProposal(id)).stage).to.eq(Stage.Decrypting);
+      await expect(conclave.close(id)).to.be.revertedWithCustomError(conclave, "WrongStage");
+      expect(await fhevm.helpers.decryptPublicBool({ ebool: (await conclave.getProposal(id)).passed })).to.eq(true);
     });
 
     it("rejects a voting period outside 1 minute to 30 days and a zero recipient", async function () {

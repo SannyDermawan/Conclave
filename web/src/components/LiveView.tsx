@@ -613,7 +613,10 @@ function CouncilPanel({ address, session, run, busy, onLeave }: { address: Addre
                         {p.voters} of {state.signers.length} voted
                       </span>
                     </span>
-                    <StagePill stage={p.stage} open={p.stage === "voting" && chainNow < Number(p.deadline)} />
+                    <StagePill
+                      stage={p.stage}
+                      open={p.stage === "voting" && chainNow < Number(p.deadline) && p.voters < state.signers.length}
+                    />
                   </button>
                 </li>
               ))}
@@ -729,6 +732,8 @@ function LiveProposal({
 }) {
   const id = p.id.toString();
   const open = p.stage === "voting" && chainNow < Number(p.deadline);
+  const allVoted = p.voters >= state.signers.length;
+  const countable = p.stage === "voting" && (!open || allVoted);
   const left = Number(p.deadline) - chainNow;
   const amountKey = `amount-${state.address}-${id}`;
   const paidKey = `paid-${state.address}-${id}`;
@@ -736,9 +741,11 @@ function LiveProposal({
 
   const stageLine =
     p.stage === "voting"
-      ? open
-        ? `Voting · ${formatLeft(left)}`
-        : "Voting ended. Anyone can count now."
+      ? countable
+        ? open
+          ? "Every signer voted. Anyone can count now."
+          : "Voting ended. Anyone can count now."
+        : `Voting · ${formatLeft(left)}`
       : p.stage === "decrypting"
         ? "Counted on ciphertext. The result is ready to decrypt and settle."
         : p.stage === "executed"
@@ -757,7 +764,7 @@ function LiveProposal({
         <span className="chip shrink-0">
           {p.stage === "executed" && <CheckIcon />}
           {p.stage === "rejected" && <CrossIcon />}
-          {p.stage === "voting" ? (open ? "Voting" : "Ready to count") : p.stage === "decrypting" ? "Counted" : p.stage === "executed" ? "Approved" : "Rejected"}
+          {p.stage === "voting" ? (countable ? "Ready to count" : "Voting") : p.stage === "decrypting" ? "Counted" : p.stage === "executed" ? "Approved" : "Rejected"}
         </span>
       </div>
       <p className="mt-2 text-[14px] text-text-2" aria-live="polite">
@@ -846,7 +853,7 @@ function LiveProposal({
             )}
           </p>
         )}
-        {p.stage === "voting" && !open && (
+        {countable && (
           <button type="button" className="btn btn-primary mt-3" disabled={busy} onClick={onClose}>
             Count votes
           </button>
@@ -856,9 +863,11 @@ function LiveProposal({
             Decrypt result and settle
           </button>
         )}
-        {p.stage === "voting" && open && !isSigner && <p className="text-[13px] text-text-2">Counting opens when voting ends.</p>}
+        {p.stage === "voting" && !countable && !isSigner && (
+          <p className="text-[13px] text-text-2">Counting opens once every signer has voted or the deadline passes.</p>
+        )}
         <p className="mt-4 text-[12.5px] leading-[19px] text-text-3">
-          Counting only opens after the deadline, and signers who did not vote count as no. Settling checks Zama's KMS signature on the
+          Counting opens once every signer has voted or the deadline passes, and signers who did not vote count as no. Settling checks Zama's KMS signature on the
           result, pays only if it passed, and can run once.
         </p>
       </div>

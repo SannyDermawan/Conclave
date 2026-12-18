@@ -447,7 +447,8 @@ function ProposalDetail({
         )}
         {p.stage === "voting" && (
           <p className="w-full text-[12.5px] text-text-3">
-            In Preview you can skip the deadline. On chain, counting only opens after it, and signers who did not vote count as Reject.
+            In Preview you can skip the deadline. On chain, counting opens once every signer has voted or the deadline passes, and
+            signers who did not vote count as Reject.
           </p>
         )}
       </div>

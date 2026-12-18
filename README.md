@@ -3,7 +3,7 @@
 **Decide together. Vote alone.**
 Amounts sealed. Votes sealed. Only the result comes out.
 
-Conclave is a multisig treasury on BSC testnet built with Zama's FHEVM. Signers propose payments with an encrypted amount and vote Approve or Reject with an encrypted ballot. After the deadline the contract counts the votes on ciphertext and reveals one bit: passed or not. If it passed, the treasury pays the recipient in confidential cUSDC.
+Conclave is a multisig treasury on BSC testnet built with Zama's FHEVM. Signers propose payments with an encrypted amount and vote Approve or Reject with an encrypted ballot. Once every signer has voted, or the deadline has passed, the contract counts the votes on ciphertext and reveals one bit: passed or not. If it passed, the treasury pays the recipient in confidential cUSDC.
 
 - App: https://conclave-eight-delta.vercel.app
 - Contracts: BSC testnet (chain 97), addresses below
@@ -19,7 +19,7 @@ An ordinary multisig shows every approval as it lands. That invites pressure: th
 2. **Fund.** Anyone can send cUSDC (Zama's ERC-7984 confidential USDC mock on BSC testnet) to the council. The amount is encrypted.
 3. **Propose.** A signer proposes a payment: recipient, a public note, a voting period, and the amount encrypted in the browser as `euint64`.
 4. **Vote.** Each signer sends an encrypted `ebool`. The contract adds it to an encrypted counter with `FHE.select`. A signer can vote once and cannot change the vote.
-5. **Count.** After the deadline anyone can call `close`. The contract computes `FHE.ge(yes, threshold)` and marks only that result bit as publicly decryptable. Signers who did not vote count as Reject. Counting before the deadline reverts, even if everyone has voted.
+5. **Count.** Once every signer has voted, or the deadline has passed, anyone can call `close`. The contract computes `FHE.ge(yes, threshold)` and marks only that result bit as publicly decryptable. Signers who did not vote count as Reject. Counting before the deadline reverts while any signer has not voted. Who voted is already public, so closing early when everyone has voted reveals nothing new.
 6. **Settle.** Anyone fetches the KMS-signed decryption of that bit from Zama's relayer and calls `finalize`. The contract checks the signature against this proposal's own handle with `FHE.checkSignatures`, then pays the encrypted amount if it passed. `finalize` runs once.
 
 ## Confidentiality design
@@ -29,7 +29,7 @@ An ordinary multisig shows every approval as it lands. That invites pressure: th
 | Payment amount | `euint64` | The council contract and its signers |
 | Each signer's vote | `ebool` | Only that signer, to read back their own vote. The contract holds it only to add it to the count |
 | Approve count | `euint8` | Nobody. It is never made decryptable, not even to signers |
-| Pass or fail | `ebool`, made public at `close` | Everyone, after the deadline, through the KMS |
+| Pass or fail | `ebool`, made public at `close` | Everyone, after counting, through the KMS |
 | Amount actually paid | `euint64` returned by the token | The council contract and its signers |
 | Treasury balance | ERC-7984 balance | Signers, after calling `shareBalance` |
 
@@ -54,34 +54,34 @@ Limits worth knowing:
 
 | What | Address |
 | --- | --- |
-| ConclaveFactory | [`0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93`](https://testnet.bscscan.com/address/0x8E78eE3385bd57B0415a03B9f6bf39a70f6B8E93) |
-| Demo council, 2 of 3 | [`0xb9975Be57D744aBE81CE158e67AFE7eDCeAFd351`](https://testnet.bscscan.com/address/0xb9975Be57D744aBE81CE158e67AFE7eDCeAFd351) |
+| ConclaveFactory | [`0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF`](https://testnet.bscscan.com/address/0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF) |
+| Demo council, 2 of 3 | [`0x08eaDCe87f5CFb03349773Eb869360147DAac576`](https://testnet.bscscan.com/address/0x08eaDCe87f5CFb03349773Eb869360147DAac576) |
 | cUSDCMock (Zama) | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 
-The demo run, recorded with `web/scripts/flow.ts` on Dec 18, 2026. Proposal 1 (12.5 cUSDC, two approvals, one rejection) passed and paid. Proposal 2 (30 cUSDC, one approval, one rejection, one signer silent) was rejected and paid nothing. Afterwards a signer decrypted the treasury: funded with 50 cUSDC, left with 37.5.
+The demo run, recorded with `web/scripts/flow.ts` on Dec 18, 2026. Proposal 1 (12.5 cUSDC, two approvals, one rejection) had a one-day window, but all three signers voted, so it was counted at once; it passed and paid. Proposal 2 (30 cUSDC, one approval, one rejection, one signer silent) could only be counted after its deadline; it was rejected and paid nothing. Afterwards a signer decrypted the treasury: funded with 50 cUSDC, left with 37.5.
 
 | Step | Transaction |
 | --- | --- |
-| create council (2 of 3) | [`0x0475cbfb…f539`](https://testnet.bscscan.com/tx/0x0475cbfb2a2ff194eeb23282ee39695080026d0b8b539e4e311f5fa8fffbf539) |
-| fund treasury (amount sealed) | [`0x31f18bdb…c201`](https://testnet.bscscan.com/tx/0x31f18bdbbce693ae244e26bbf78284a1faf505d7aa0547b8bad950bcda0fc201) |
-| propose #1 | [`0x41a7f228…e3fc`](https://testnet.bscscan.com/tx/0x41a7f228d267efc579f3255932b6ad6635e568f785dd3252335ebcc0b619e3fc) |
-| vote #1 (Ana, sealed) | [`0x973149b8…bed3`](https://testnet.bscscan.com/tx/0x973149b8310097b8399292b0e5aa44ef05c276d7e430ca03f830abb48429bed3) |
-| vote #1 (Ben, sealed) | [`0x66ab8edf…1ad1`](https://testnet.bscscan.com/tx/0x66ab8edfd6679b2b77cf53037dc1ded72c9a59f9dc9d9882c38af01565541ad1) |
-| vote #1 (Chen, sealed) | [`0x54f5d236…2306`](https://testnet.bscscan.com/tx/0x54f5d2360f82357c48f0ea2b2b0dcf16f264fa023fae3a99773b15212f8a2306) |
-| propose #2 | [`0x02d21eb3…f3e3`](https://testnet.bscscan.com/tx/0x02d21eb30c725a0056a0c2bff8ad547eaaeaf8ef5343aacaa98c3d039f7af3e3) |
-| vote #2 (Ana, sealed) | [`0x8a8d9e6a…6546`](https://testnet.bscscan.com/tx/0x8a8d9e6a73f5e8b664621092209cd9b30d17b6ac3981a90d3ade98a189b26546) |
-| vote #2 (Ben, sealed) | [`0xf5ad72c5…3d61`](https://testnet.bscscan.com/tx/0xf5ad72c50f3f7e6cd0cb2dbedc3e929a2b30f49ee560dd91fd4f4d15b54f3d61) |
-| close #1 | [`0x5261cebf…8946`](https://testnet.bscscan.com/tx/0x5261cebf84d8d1c22b3be3bcd7cf70440ffd57e96163dec2e04ac0a3fbab8946) |
-| finalize #1, passed | [`0x4ddb9944…66a0`](https://testnet.bscscan.com/tx/0x4ddb99445d826c1457ab1446dd147ce7b77a4eda46abb15f1b318593126966a0) |
-| close #2 | [`0xdf04f867…ee9c`](https://testnet.bscscan.com/tx/0xdf04f8675522438403124c50182fb2040ed31c5fe7059f52f9493b06cb70ee9c) |
-| finalize #2, rejected | [`0x293f8087…f789`](https://testnet.bscscan.com/tx/0x293f8087aca10b38b37770c5edc19cea1ec8f2c58303a2284c531db7464af789) |
+| create council (2 of 3) | [`0x180195cb…c94f`](https://testnet.bscscan.com/tx/0x180195cbed1abcf783c9a3dc588b23cda986906ad9ccc0af27650d319000c94f) |
+| fund treasury (amount sealed) | [`0xc8f66f9c…b658`](https://testnet.bscscan.com/tx/0xc8f66f9cd2620d23ff35946f7f8c4eac3c604516eced8f4018caa1e29e71b658) |
+| propose #1 | [`0x40723cec…2beb`](https://testnet.bscscan.com/tx/0x40723cecb0df888d0b5a75623e41111531a72970835e7754794e3f44c4002beb) |
+| vote #1 (Ana, sealed) | [`0x8dc8a5e3…98aa`](https://testnet.bscscan.com/tx/0x8dc8a5e335a961d057bc83fbe50a18085eafd6dd94e263b2a1d402209b1f98aa) |
+| vote #1 (Ben, sealed) | [`0x91950d8e…9fe6`](https://testnet.bscscan.com/tx/0x91950d8e9c81190189ed238624d06e296d135e31ec775ece21008393406b9fe6) |
+| vote #1 (Chen, sealed) | [`0x79e6c1ec…3ee5`](https://testnet.bscscan.com/tx/0x79e6c1ecbb739e11b17c1b3e9b55509dca4c2c5c3adda5d587aceeb0f2ae3ee5) |
+| close #1 (all signers voted, before the deadline) | [`0x06063640…8a8d`](https://testnet.bscscan.com/tx/0x06063640b5f3ece0ba8276f064d8a0a0d3797fcfa68ddad8078ddf8f54e68a8d) |
+| finalize #1, passed | [`0xaf0dceb2…ac48`](https://testnet.bscscan.com/tx/0xaf0dceb24decce6637ec75fe9fbce24661f5705624da236e69774a6d63bcac48) |
+| propose #2 | [`0xd1aa6059…db22`](https://testnet.bscscan.com/tx/0xd1aa605994d3a874a96abd62db16b2a68cfe504a7cbe8d50118a592b8786db22) |
+| vote #2 (Ana, sealed) | [`0x860df152…167e`](https://testnet.bscscan.com/tx/0x860df15290d9333320dc6bb5b0fae2765d4985b8436d27cfd46845e0a9ce167e) |
+| vote #2 (Ben, sealed) | [`0x14641349…6ae5`](https://testnet.bscscan.com/tx/0x14641349659a7419b2699d9575fa4149a24bbb789ee36c0940973efffd8c6ae5) |
+| close #2 (after the deadline) | [`0x2b96a96e…bb0b`](https://testnet.bscscan.com/tx/0x2b96a96e29ebc4dd2d4fd19a980f43cf040980bb1d50789d59d1043b6c8ebb0b) |
+| finalize #2, rejected | [`0x526c463e…f085`](https://testnet.bscscan.com/tx/0x526c463eb6d772a1a8f6456cd4b4ac238a45a1807371fec586419e0133fff085) |
 
 ## The app
 
 `/app` has three modes:
 
 - **Replay** walks through the demo run above, step by step, with every transaction linked to BscScan. "Read contract" reads the council from BSC testnet in your browser and shows the ciphertext handles for the amounts, the approve count and the result bit.
-- **Live** uses your own browser wallet on BSC testnet. You can mint and wrap test cUSDC, create a council with the wallets you choose, fund it, propose, vote, count after the deadline, settle, and decrypt what you are allowed to see. Encryption runs in your tab with `@zama-fhe/sdk`; your wallet signs every transaction. You need a little tBNB for gas.
+- **Live** uses your own browser wallet on BSC testnet. You can mint and wrap test cUSDC, create a council with the wallets you choose, fund it, propose, vote, count once everyone has voted or the deadline passes, settle, and decrypt what you are allowed to see. Encryption runs in your tab with `@zama-fhe/sdk`; your wallet signs every transaction. You need a little tBNB for gas.
 - **Preview** is a simulated council that runs without a wallet, so you can try the flow in seconds. It says so on screen, and nothing is sent on chain.
 
 The landing page has a playable council in the hero: vote as three signers, count, and see what a block explorer would show at each step.
@@ -97,7 +97,7 @@ npm run dev       # web app on http://localhost:5173
 npm run build     # production build of the web app
 ```
 
-Contract tests run on Hardhat 3 with `@fhevm/hardhat-plugin-v3`, which provides a local FHEVM. Latest result: **21 passing, 0 failing**. They cover access and timing (no early count, one vote per signer, no vote after the deadline), the tally at different thresholds, silent signers counting as Reject, a proof from another proposal being rejected, a tampered result being rejected, finalize running once, the zero-transfer case, and who can decrypt what.
+Contract tests run on Hardhat 3 with `@fhevm/hardhat-plugin-v3`, which provides a local FHEVM. Latest result: **22 passing, 0 failing**. They cover access and timing (no count while a signer can still vote and the deadline has not passed, an early count once everyone voted, one vote per signer, no vote after the deadline), the tally at different thresholds, silent signers counting as Reject, a proof from another proposal being rejected, a tampered result being rejected, finalize running once, the zero-transfer case, and who can decrypt what.
 
 To repeat the testnet run, put testnet-only keys in an env file outside the repo and run:
 
@@ -114,7 +114,7 @@ The file needs `TESTNET_DEPLOYER_KEY`, funded with a little tBNB. The script cre
 contracts/
   contracts/Conclave.sol          the council: propose, vote, close, finalize, shareBalance
   contracts/ConclaveFactory.sol   deploys councils, no admin
-  test/Conclave.ts                21 tests
+  test/Conclave.ts                22 tests
   deployments/bscTestnet.json     factory address and deploy transaction
 web/
   src/pages/Landing.tsx           landing page and playable hero
