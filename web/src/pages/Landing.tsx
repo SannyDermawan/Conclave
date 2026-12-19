@@ -10,7 +10,7 @@ import { LightStream } from "../components/LightStream";
 import { SealedCount, SealFlow } from "../components/landing/HowVisuals";
 import { Faq } from "../components/landing/Faq";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
-import { EXPLORER, PITCH_URL, PROOF, REPO_URL } from "../data/site";
+import { EXPLORER, PITCH_URL, PROOF, REPO_URL, THREAD_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
 
@@ -683,6 +683,7 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
     h: "Learn",
     l: [
       { href: PITCH_URL, t: "Pitch video", ext: true },
+      { href: THREAD_URL, t: "Read the thread", ext: true },
       { href: "#how-it-works", t: "How it works" },
       { href: "#what-leaks", t: "What stays private" },
       { href: "#faq", t: "FAQ" },

@@ -8,6 +8,8 @@
     &nbsp;|&nbsp;
     <a href="https://www.youtube.com/watch?v=qHjzFK7-Td8"><strong>Pitch video</strong></a>
     &nbsp;|&nbsp;
+    <a href="https://x.com/saypotsan/status/2134318321671795181"><strong>X thread</strong></a>
+    &nbsp;|&nbsp;
     <a href="https://testnet.bscscan.com/address/0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF"><strong>Factory on BscScan</strong></a>
     &nbsp;|&nbsp;
     <a href="#on-chain-proof"><strong>On-chain proof</strong></a>
@@ -311,6 +313,10 @@ The 3D scene in the landing hero was rendered in Blender for this project.
 ## Built for
 
 The BNB Privacy Hackathon, Zama track. Testnet only, not audited, no real money.
+
+- Pitch video: [YouTube, 2:32](https://www.youtube.com/watch?v=qHjzFK7-Td8)
+- Thread: [on X](https://x.com/saypotsan/status/2134318321671795181)
+- Live app: [conclave-eight-delta.vercel.app](https://conclave-eight-delta.vercel.app)
 
 ## License
 
