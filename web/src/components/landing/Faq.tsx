@@ -63,16 +63,8 @@ const ITEMS: Item[] = [
     a: "In a regular multisig every approval, and the amount, is public as it lands, so the last signer can see how the others voted. Here no signer can see another's vote or the running count, and outsiders can't see the amount. Only the outcome is made public.",
   },
   {
-    q: "Is it on mainnet? Is it open source?",
-    a: (
-      <>
-        Testnet only, not audited, no real money. Mainnet would need an audit and a real confidential stablecoin. The code is open source under the{" "}
-        <a href="https://github.com/SannyDermawan/Conclave/blob/claude/project-thread-kivlyw/LICENSE" target="_blank" rel="noreferrer">
-          MIT license
-        </a>
-        .
-      </>
-    ),
+    q: "Is it on mainnet?",
+    a: "No. It runs on BSC testnet with test tokens only, is not audited, and moves no real money. Going to mainnet would need an independent audit, a real confidential stablecoin in place of the test cUSDC, and a production relayer setup.",
   },
 ];
 

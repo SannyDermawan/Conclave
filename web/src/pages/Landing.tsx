@@ -744,7 +744,7 @@ function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-line pt-6 text-[13px] text-text-3 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Conclave. MIT licensed. Built for the BNB Privacy Hackathon, Zama track.</p>
+          <p>© 2026 Conclave. Built for the BNB Privacy Hackathon, Zama track.</p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="flex items-center gap-2">
               <span className="status-dot" aria-hidden /> {PROOF.contractTests.passing} contract tests passing
