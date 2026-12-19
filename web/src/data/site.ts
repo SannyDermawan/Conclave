@@ -1,5 +1,6 @@
 // Values shown on the site. Proof figures must come from real results only.
 export const REPO_URL = "https://github.com/SannyDermawan/Conclave";
+export const PITCH_URL = "https://www.youtube.com/watch?v=qHjzFK7-Td8";
 
 export const PROOF = {
   /** From `npm test` on the latest commit. Update when the suite changes. */

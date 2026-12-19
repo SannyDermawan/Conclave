@@ -10,7 +10,7 @@ import { LightStream } from "../components/LightStream";
 import { SealedCount, SealFlow } from "../components/landing/HowVisuals";
 import { Faq } from "../components/landing/Faq";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
-import { EXPLORER, PROOF, REPO_URL } from "../data/site";
+import { EXPLORER, PITCH_URL, PROOF, REPO_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
 
@@ -76,7 +76,23 @@ function Hero({ onTry }: { onTry: () => void }) {
                 Try the council, 30 seconds
               </button>
             </div>
-            <p className="mono mt-5 text-[12px] text-text-3">testnet only / not audited / no real money</p>
+            <a
+              href={PITCH_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-2 text-[13.5px] text-text-2 transition-colors hover:text-text-1"
+            >
+              <span aria-hidden className="grid size-6 place-items-center rounded-full border border-line-strong text-accent">
+                <svg width="8" height="8" viewBox="0 0 10 10">
+                  <path d="M2 1.2v7.6L8.6 5 2 1.2Z" fill="currentColor" />
+                </svg>
+              </span>
+              Watch the pitch, 2:32
+              <span aria-hidden className="text-text-3">
+                ↗
+              </span>
+            </a>
+            <p className="mono mt-4 text-[12px] text-text-3">testnet only / not audited / no real money</p>
           </Reveal>
         </div>
 
@@ -666,6 +682,7 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
   {
     h: "Learn",
     l: [
+      { href: PITCH_URL, t: "Pitch video", ext: true },
       { href: "#how-it-works", t: "How it works" },
       { href: "#what-leaks", t: "What stays private" },
       { href: "#faq", t: "FAQ" },

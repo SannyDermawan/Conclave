@@ -6,6 +6,8 @@
   <p>
     <a href="https://conclave-eight-delta.vercel.app"><strong>Live app</strong></a>
     &nbsp;|&nbsp;
+    <a href="https://www.youtube.com/watch?v=qHjzFK7-Td8"><strong>Pitch video</strong></a>
+    &nbsp;|&nbsp;
     <a href="https://testnet.bscscan.com/address/0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF"><strong>Factory on BscScan</strong></a>
     &nbsp;|&nbsp;
     <a href="#on-chain-proof"><strong>On-chain proof</strong></a>
@@ -33,6 +35,14 @@
     <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-00F5A0?style=for-the-badge&labelColor=1E1E1E">
   </p>
 </div>
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=qHjzFK7-Td8">
+    <img src="docs/readme/pitch.jpg" alt="Watch the Conclave pitch video on YouTube (2:32)" width="100%">
+  </a>
+  <br>
+  <sub><a href="https://www.youtube.com/watch?v=qHjzFK7-Td8">Watch the pitch on YouTube, 2:32</a></sub>
+</p>
 
 <img src="docs/readme/landing.jpg" alt="Conclave landing page: Decide together. Vote alone." width="100%">
 
