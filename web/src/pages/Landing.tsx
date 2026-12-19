@@ -8,6 +8,7 @@ import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
 import { SealedCount, SealFlow } from "../components/landing/HowVisuals";
+import { Faq } from "../components/landing/Faq";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PROOF, REPO_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
@@ -32,6 +33,7 @@ export default function Landing() {
           <WhatLeaks />
           <ProofBento />
           <Try tableRef={tableRef} />
+          <Faq />
         </main>
         <Footer />
       </div>
@@ -666,6 +668,7 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
     l: [
       { href: "#how-it-works", t: "How it works" },
       { href: "#what-leaks", t: "What stays private" },
+      { href: "#faq", t: "FAQ" },
       { href: "#proof", t: "Proof" },
     ],
   },

@@ -54,6 +54,15 @@ function ProofIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+function FaqIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <circle cx="8" cy="8" r="6.2" />
+      <path d="M6.3 6.3a1.8 1.8 0 1 1 2.5 1.7c-.5.2-.8.6-.8 1.1v.3" />
+      <circle cx="8" cy="11.4" r=".5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 function TryIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden>
@@ -78,6 +87,7 @@ const LANDING_LINKS: NavLink[] = [
   { href: "#what-leaks", label: "What leaks", Icon: SealIcon },
   { href: "#proof", label: "Proof", Icon: ProofIcon },
   { href: "#try", label: "Try it", Icon: TryIcon },
+  { href: "#faq", label: "FAQ", Icon: FaqIcon },
 ];
 const APP_LINKS: NavLink[] = [
   { href: "/#how-it-works", label: "How it works", Icon: FlowIcon },
@@ -200,7 +210,7 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
                     linkRefs.current[id] = el;
                   }}
                   aria-current={active ? "true" : undefined}
-                  className={`relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] transition-colors duration-300 ${
+                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] transition-colors duration-300 xl:px-4 xl:text-[13.5px] ${
                     active ? "font-medium text-black" : "text-text-2 hover:text-text-1"
                   }`}
                 >
