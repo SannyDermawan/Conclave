@@ -415,7 +415,7 @@ function OpenDialog({ onCancel, onOpen }: { onCancel: () => void; onOpen: (a: Ad
 }
 
 function NewCouncilDialog({ session, onCancel, onCreated }: { session: Session; onCancel: () => void; onCreated: (a: Address) => void }) {
-  const [kind, setKind] = useState<"test" | "custom">("test");
+  const [kind, setKind] = useState<"test" | "custom">("custom");
   const [setup, setSetup] = useState<TestCouncil | null>(null);
   return setup ? (
     <SetupDialog t={setup} session={session} onDone={onCreated} onCancel={onCancel} />
@@ -423,17 +423,17 @@ function NewCouncilDialog({ session, onCancel, onCreated }: { session: Session; 
     <Dialog title="New council" sub="Members and the approval rule are fixed once the council exists. There is no admin." wide onCancel={onCancel}>
       <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Council type">
         <KindCard
+          active={kind === "custom"}
+          onClick={() => setKind("custom")}
+          title="Custom council"
+          body="Choose the wallets of the people who vote, 2 to 7, and how many approvals a payment needs. They open it here with its address."
+        />
+        <KindCard
           active={kind === "test"}
           onClick={() => setKind("test")}
           title="Test council"
           badge="Fastest"
           body="You plus two test co-signers that live in this browser. Ready in about a minute with 50 test cUSDC in the treasury. You sign once to set it up."
-        />
-        <KindCard
-          active={kind === "custom"}
-          onClick={() => setKind("custom")}
-          title="Custom council"
-          body="Choose the wallets of the people who vote, 2 to 7, and how many approvals a payment needs. They open it here with its address."
         />
       </div>
       {kind === "test" ? (
