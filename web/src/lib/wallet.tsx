@@ -14,6 +14,10 @@ type WalletApi = {
   connecting: boolean;
   connectError: string | null;
   connect: () => Promise<void>;
+  /** Forgets the wallet here, and asks the wallet to drop this site's access where it supports that. */
+  disconnect: () => Promise<void>;
+  /** Opens the wallet's account picker, then reconnects with the chosen account. */
+  switchAccount: () => Promise<void>;
   tbnb: bigint | null;
   refreshTbnb: () => void;
   activity: Activity | null;
@@ -46,6 +50,28 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setConnecting(false);
     }
   }, []);
+
+  const disconnect = useCallback(async () => {
+    setSession(null);
+    setTbnb(null);
+    setActivity(null);
+    try {
+      await window.ethereum?.request({ method: "wallet_revokePermissions" as never, params: [{ eth_accounts: {} }] as never });
+    } catch {
+      // Older wallets have no revoke call. The app still forgets the session.
+    }
+  }, []);
+
+  const switchAccount = useCallback(async () => {
+    setConnectError(null);
+    try {
+      await window.ethereum?.request({ method: "wallet_requestPermissions" as never, params: [{ eth_accounts: {} }] as never });
+    } catch (e) {
+      const code = (e as { code?: number }).code;
+      if (code === 4001) return; // Closed the picker: keep the current account.
+    }
+    await connect();
+  }, [connect]);
 
   // A wallet switch invalidates the session.
   useEffect(() => watchWallet(() => setSession(null)), []);
@@ -112,6 +138,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       connecting,
       connectError,
       connect,
+      disconnect,
+      switchAccount,
       tbnb,
       refreshTbnb,
       activity,
@@ -120,7 +148,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       run,
       track,
     }),
-    [session, connecting, connectError, connect, tbnb, refreshTbnb, activity, run, track],
+    [session, connecting, connectError, connect, disconnect, switchAccount, tbnb, refreshTbnb, activity, run, track],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -127,7 +127,7 @@ function NetworkCard() {
 }
 
 function WalletButton() {
-  const { session, connect, connecting, connectError, tbnb } = useWallet();
+  const { session, connect, connecting, connectError, tbnb, disconnect, switchAccount } = useWallet();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -192,7 +192,30 @@ function WalletButton() {
                 Get test tBNB <ExternalIcon />
               </a>
             </div>
-            <p className="mt-3 text-[11.5px] leading-[16px] text-text-3">To disconnect or switch account, use your wallet. This page never holds your key.</p>
+            <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-line pt-3">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm h-9"
+                disabled={connecting}
+                onClick={() => {
+                  setOpen(false);
+                  void switchAccount();
+                }}
+              >
+                Switch account
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm h-9 hover:text-danger"
+                onClick={() => {
+                  setOpen(false);
+                  void disconnect();
+                }}
+              >
+                Disconnect
+              </button>
+            </div>
+            <p className="mt-3 text-[11.5px] leading-[16px] text-text-3">This page never holds your key. Every transaction is signed in your wallet.</p>
           </motion.div>
         )}
       </AnimatePresence>

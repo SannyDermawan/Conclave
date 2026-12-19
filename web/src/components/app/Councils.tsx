@@ -154,10 +154,10 @@ function Home({ onOpen }: { onOpen: (a: Address) => void }) {
             <div className="border-t border-line px-5 py-8 text-center">
               <p className="text-[15px] text-text-1">You have no councils yet</p>
               <p className="mx-auto mt-1 max-w-[440px] text-[13.5px] leading-[20px] text-text-2">
-                A test council is ready in about a minute: you plus two test co-signers in this browser, with 50 test cUSDC in the treasury.
+                Create one with the wallets of the people who vote, or start a test council that is ready in about a minute.
               </p>
               <button type="button" className="btn btn-primary btn-sm mt-4 h-10" onClick={() => setCreating(true)}>
-                Create a test council
+                New council
               </button>
             </div>
           )}
