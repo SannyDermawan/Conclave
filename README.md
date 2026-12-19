@@ -24,12 +24,13 @@
     <img alt="Zama FHEVM 0.14.9" src="https://img.shields.io/badge/Zama_FHEVM-0.14.9-1E1E1E?style=for-the-badge">
     <img alt="@zama-fhe/sdk 3.9.2" src="https://img.shields.io/badge/@zama--fhe/sdk-3.9.2-1E1E1E?style=for-the-badge">
     <img alt="ERC-7984 cUSDC" src="https://img.shields.io/badge/Payout-ERC--7984_cUSDC-00A878?style=for-the-badge">
-    <img alt="BSC Testnet 97" src="https://img.shields.io/badge/BSC_Testnet-97-00C8FF?style=for-the-badge&logo=bnbchain&logoColor=white&labelColor=1E1E1E">
+    <img alt="BSC Testnet 97" src="https://img.shields.io/badge/BSC_Testnet-97-00C8FF?style=for-the-badge&labelColor=1E1E1E">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
     <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
     <img alt="viem" src="https://img.shields.io/badge/viem-1E1E1E?style=for-the-badge">
     <img alt="No backend" src="https://img.shields.io/badge/Backend-none-00C8FF?style=for-the-badge">
+    <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-00F5A0?style=for-the-badge&labelColor=1E1E1E">
   </p>
 </div>
 
@@ -214,17 +215,18 @@ The demo run, recorded with [`web/scripts/flow.ts`](web/scripts/flow.ts) on Dec 
 
 Open **[conclave-eight-delta.vercel.app/app](https://conclave-eight-delta.vercel.app/app)**.
 
-| Mode | What you need | What happens |
+| Section | What you need | What happens |
 |---|---|---|
-| **Try it live** | A browser wallet and about 0.005 tBNB ([faucet](https://www.bnbchain.org/en/testnet-faucet)) | A real council on BSC testnet. You sign three transactions; two labelled test signers in your tab, Ben and Chen, sign the rest. Propose, vote, count and settle, about three minutes |
-| **Your councils** | A browser wallet | Create a council with wallets you choose, fund it, propose, vote, count, settle, and decrypt what you may see |
+| **Councils** | A browser wallet and about 0.005 tBNB ([faucet](https://www.bnbchain.org/en/testnet-faucet)) | The live app on BSC testnet. **New council → Test council** sets up a real 2 of 3 council in about a minute: you, plus two labelled test co-signers in your browser, Ben and Chen, with 50 test cUSDC in the treasury. Propose a payment, vote, and the co-signers take their turn, count and settle. You sign three times. A custom council uses wallets you choose |
 | **Recorded run** | Nothing | The demo run above, step by step, with every transaction linked. "Read contract" reads the council from BSC testnet in your browser |
-| **Preview** | Nothing | A simulated council that runs without a wallet. It says so on screen, and nothing is sent on chain |
+| **Sandbox** | Nothing | A simulated council that runs without a wallet. It says so on screen, and nothing is sent on chain |
 
-| Try it live | Preview |
+Without a wallet you can still open the demo treasury from **Councils** and read it straight from the chain.
+
+| Councils | Council dashboard |
 |---|---|
-| <img src="docs/readme/app-live.jpg" alt="Try it live: six steps from connecting a wallet to seeing the result" width="100%"> | <img src="docs/readme/app-preview.jpg" alt="Preview: a simulated treasury council with a sealed balance and a proposal in voting" width="100%"> |
-| Six steps, each labelled with who signs it. Test tokens only. | Switch between Ana, Ben and Chen and vote as each one. |
+| <img src="docs/readme/app-live.jpg" alt="Councils: your councils, the demo treasury and your encrypted test cUSDC" width="100%"> | <img src="docs/readme/app-council.jpg" alt="A council dashboard: encrypted treasury, proposals, sealed ballots and the result" width="100%"> |
+| Your councils, and a test council in one click. | Proposals, sealed ballots, and only pass or fail made public. |
 
 Encryption runs in your tab with `@zama-fhe/sdk`. Test cUSDC is free to mint and wrap. Nothing here touches mainnet or real money.
 
@@ -272,7 +274,7 @@ The contract tests cover:
 | [`contracts/contracts/ConclaveFactory.sol`](contracts/contracts/ConclaveFactory.sol) | Deploys councils, no admin |
 | [`contracts/test/Conclave.ts`](contracts/test/Conclave.ts) | 22 tests |
 | [`web/src/pages/`](web/src/pages/) | The landing page and `/app` |
-| [`web/src/components/QuickRun.tsx`](web/src/components/QuickRun.tsx) | The guided live run |
+| [`web/src/components/app/`](web/src/components/app/) | The app: shell, councils, council dashboard and test councils |
 | [`web/src/lib/chain/`](web/src/lib/chain/) | Every contract call, the wallet connection and the Zama SDK relayer, shared by the app and the flow script |
 | [`web/scripts/flow.ts`](web/scripts/flow.ts) | The recorded testnet run |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Sources, versions, addresses and open questions |
@@ -300,3 +302,7 @@ The 3D scene in the landing hero was rendered in Blender for this project.
 ## Built for
 
 The BNB Privacy Hackathon, Zama track. Testnet only, not audited, no real money.
+
+## License
+
+[MIT](LICENSE). Third-party libraries keep their own licenses: Zama's `@fhevm/solidity` and `@zama-fhe/sdk` are BSD-3-Clause-Clear, and OpenZeppelin's contracts are MIT.

@@ -4,7 +4,6 @@ import { shortHex, usePrefersReducedMotion } from "../lib/cipher";
 import { close, createCouncil, finalize, propose, vote, votedCount, type Choice, type Council } from "../lib/council";
 import { Cipher } from "./Cipher";
 import { CheckIcon, CrossIcon, EnvelopeIcon, LockIcon, ResetIcon } from "./icons";
-import { Smoke } from "./Smoke";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -91,20 +90,6 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
       <div className="hero-glow pointer-events-none absolute -inset-x-24 -inset-y-16" aria-hidden />
 
       <div className="hero-window relative">
-        {/* Chimney: the result leaves here as white or gray smoke */}
-        <div className="absolute left-1/2 top-0 z-10 h-14 w-10 -translate-x-1/2 -translate-y-full lg:left-[calc(50%+110px)]" aria-hidden>
-          <div className="absolute bottom-0 left-1/2 h-11 w-7 -translate-x-1/2 rounded-t-[6px] border border-b-0 border-line-strong bg-[#111113]" />
-          <div className="absolute left-1/2 top-[6px] h-2 w-10 -translate-x-1/2 rounded-[3px] border border-line-strong bg-surface-3" />
-          {phase === "done" && proposal.passed !== undefined && <Smoke passed={proposal.passed} />}
-          {(phase === "counting" || phase === "decrypting") && !reduced && (
-            <motion.div
-              className="absolute left-1/2 top-[-6px] h-3 w-3 -translate-x-1/2 rounded-full bg-text-3"
-              animate={{ opacity: [0.2, 0.7, 0.2] }}
-              transition={{ duration: 1, repeat: Infinity }}
-            />
-          )}
-        </div>
-
         <div className="window-frame overflow-hidden">
           {/* Window bar */}
           <div className="flex h-11 items-center gap-3 border-b border-line px-4">

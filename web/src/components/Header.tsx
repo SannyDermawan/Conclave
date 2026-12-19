@@ -106,8 +106,12 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
 
   useEffect(() => {
     const ids = LANDING_LINKS.map((l) => l.href.slice(1));
-    const onScroll = () => {
-      setScrolled(window.scrollY > 10);
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      // Hysteresis: turn on past 24px, off only near the top, so tiny scrolls can't flip it back and forth.
+      const y = window.scrollY;
+      setScrolled((was) => (was ? y > 4 : y > 24));
       let current: string | null = null;
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -115,9 +119,15 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
       }
       setActiveId(current);
     };
-    onScroll();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -152,24 +162,24 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
 
   return (
     <header
-      className={`sticky top-0 z-40 flex justify-center px-3 transition-[padding] duration-500 ease-out ${tight ? "pt-[14px] md:pt-[18px]" : "pt-4 md:pt-6"}`}
+      className="sticky top-0 z-40 flex justify-center px-3 pt-4 md:pt-6"
       ref={menuRef}
     >
       <div
-        className={`relative w-full border transition-all duration-500 ease-out ${open ? "rounded-[28px]" : "rounded-full"} ${
+        className={`relative w-full border transition-[max-width,background-color,border-color,box-shadow,transform,padding] duration-500 ease-out ${open ? "rounded-[28px]" : "rounded-full"} ${
           tight
-            ? "max-w-[1160px] border-white/15 bg-black/55 pl-2 pr-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,.6)] backdrop-blur-xl backdrop-saturate-150 md:pl-3 md:pr-2.5"
+            ? "max-w-[1160px] -translate-y-1 border-white/15 bg-black/55 pl-2 pr-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,.6)] backdrop-blur-xl backdrop-saturate-150 md:-translate-y-1.5 md:pl-3 md:pr-2.5"
             : "max-w-[1280px] border-transparent bg-transparent px-1"
         }`}
       >
-        <div className={`relative flex items-center justify-between transition-[height] duration-500 ease-out ${tight ? "h-[58px]" : "h-[64px] md:h-[68px]"}`}>
+        <div className="relative flex h-[60px] items-center justify-between md:h-[64px]">
           <Link to="/" className="relative z-10 rounded-md pl-1" aria-label="Conclave home">
             <Wordmark />
           </Link>
 
           <nav
             aria-label="Main"
-            className={`absolute left-1/2 z-10 hidden -translate-x-1/2 items-center transition-all duration-500 ease-out lg:flex ${tight ? "gap-1" : "gap-2"}`}
+            className="absolute left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1 lg:flex"
           >
             <motion.span
               aria-hidden

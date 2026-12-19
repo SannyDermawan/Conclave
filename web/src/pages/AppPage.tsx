@@ -2,70 +2,58 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Cipher } from "../components/Cipher";
 import { ChainStrip, HERO_SIGNERS } from "../components/CouncilTable";
-import { Header } from "../components/Header";
 import { CheckIcon, CrossIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
 import { Smoke } from "../components/Smoke";
 import { ReplayView } from "../components/ReplayView";
-import { LiveView } from "../components/LiveView";
-import { QuickRun } from "../components/QuickRun";
+import { AppShell, type Section } from "../components/app/AppShell";
+import { Councils } from "../components/app/Councils";
+import { WalletProvider } from "../lib/wallet";
+import { getAddress, isAddress, type Address } from "viem";
 import { useSearchParams } from "react-router-dom";
 import { randomHandle, shortHex, usePrefersReducedMotion } from "../lib/cipher";
 import { close, createCouncil, finalize, formatAmount, parseAmount, propose, vote, votedCount, type Choice, type Council, type Proposal } from "../lib/council";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-type Mode = "live" | "council" | "replay" | "preview";
-const MODES: { id: Mode; label: string; hint: string }[] = [
-  { id: "live", label: "Try it live", hint: "Your wallet, about 3 minutes" },
-  { id: "council", label: "Your councils", hint: "Create or open one" },
-  { id: "replay", label: "Recorded run", hint: "Watch, no wallet" },
-  { id: "preview", label: "Preview", hint: "Simulated, no wallet" },
-];
 
 export default function AppPage() {
+  return (
+    <WalletProvider>
+      <AppRoutes />
+    </WalletProvider>
+  );
+}
+
+const TITLES: Record<Section, string> = { councils: "Councils", replay: "Recorded run", preview: "Sandbox" };
+
+function AppRoutes() {
   const [params, setParams] = useSearchParams();
   const asked = params.get("mode");
-  const mode: Mode = asked === "preview" || asked === "replay" || asked === "council" ? asked : "live";
-  const go = (m: Mode) => {
-    setParams(m === "live" ? {} : { mode: m }, { replace: true });
+  const section: Section = asked === "preview" || asked === "replay" ? asked : "councils";
+  const raw = params.get("c");
+  const open = raw && isAddress(raw) ? getAddress(raw) : null;
+  const go = (s: Section) => {
+    setParams(s === "councils" ? {} : { mode: s });
+    window.scrollTo({ top: 0 });
+  };
+  const openCouncil = (a: Address | null) => {
+    setParams(a ? { c: a } : {});
     window.scrollTo({ top: 0 });
   };
   return (
-    <>
-      <Header variant="app" />
-      <main id="main" className="container-x pb-24 pt-6 md:pt-10">
-        <div
-          role="tablist"
-          aria-label="Mode"
-          className="mb-8 flex max-w-full overflow-x-auto rounded-[14px] border border-line bg-surface-1 p-1 sm:inline-flex"
-        >
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === m.id}
-              onClick={() => go(m.id)}
-              className={`shrink-0 rounded-[10px] px-4 py-2 text-left transition-colors duration-150 ${
-                mode === m.id ? "bg-surface-3 text-text-1" : "text-text-2 hover:text-text-1"
-              }`}
-            >
-              <span className="block text-[14px] leading-[20px]">{m.label}</span>
-              <span className="hidden text-[12px] leading-[16px] text-text-3 sm:block">{m.hint}</span>
-            </button>
-          ))}
-        </div>
-        {mode === "live" ? (
-          <QuickRun onReplay={() => go("replay")} onPreview={() => go("preview")} onOwn={() => go("council")} />
-        ) : mode === "council" ? (
-          <LiveView />
-        ) : mode === "replay" ? (
+    <AppShell section={section} onSection={go} title={TITLES[section]}>
+      {section === "councils" ? (
+        <Councils open={open} onOpen={openCouncil} />
+      ) : section === "replay" ? (
+        <div className="mx-auto max-w-[1180px]">
           <ReplayView />
-        ) : (
+        </div>
+      ) : (
+        <div className="mx-auto max-w-[1180px]">
           <PreviewView />
-        )}
-      </main>
-    </>
+        </div>
+      )}
+    </AppShell>
   );
 }
 
@@ -446,7 +434,7 @@ function ProposalDetail({
         )}
         {p.stage === "voting" && (
           <p className="w-full text-[12.5px] text-text-3">
-            In Preview you can skip the deadline. On chain, counting opens once every signer has voted or the deadline passes, and signers who did not vote
+            In the sandbox you can skip the deadline. On chain, counting opens once every signer has voted or the deadline passes, and signers who did not vote
             count as Reject.
           </p>
         )}

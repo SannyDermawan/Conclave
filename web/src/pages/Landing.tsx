@@ -7,6 +7,7 @@ import { RenderedVoteScene } from "../components/RenderedVoteScene";
 import { Header, LogoMark } from "../components/Header";
 import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../components/icons";
 import { LightStream } from "../components/LightStream";
+import { SealedCount, SealFlow } from "../components/landing/HowVisuals";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PROOF, REPO_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
@@ -135,53 +136,6 @@ function FeatureRow({ n, title, body, card, flip = false }: { n: string; title: 
   );
 }
 
-function SealCard() {
-  const [h] = useState(randomHandle);
-  const rows = [
-    { k: "type the amount", where: "your browser", w: 0.28, accent: true },
-    { k: "encrypt it", where: "your browser", w: 0.52, accent: true },
-    { k: "send the handle", where: "relayer", w: 0.76, accent: false },
-    { k: "store the handle", where: "bsc testnet", w: 1, accent: false },
-  ];
-  return (
-    <div className="card p-5 text-left md:p-7">
-      <div className="flex items-center justify-between">
-        <TypeIn text="proposal #1 · amount" className="mono text-[12px] text-text-2" />
-        <span className="mono text-[12px] text-text-3">where it happens</span>
-      </div>
-      <ul className="mt-5 divide-y divide-line">
-        {rows.map((r, i) => (
-          <li key={r.k} className="grid grid-cols-[18px_120px_1fr_auto] items-center gap-3 py-3 md:grid-cols-[18px_150px_1fr_96px]">
-            <CheckIcon width={14} height={14} className={r.accent ? "text-accent" : "text-text-3"} />
-            <span className="mono truncate text-[12.5px] text-text-1">{r.k}</span>
-            <span className="relative h-2 overflow-hidden rounded-full bg-white/[0.05]">
-              <motion.span
-                className="absolute inset-y-0 left-0 rounded-full"
-                style={{
-                  background: r.accent ? "linear-gradient(90deg,var(--color-accent-2),var(--color-accent))" : "rgba(255,255,255,0.22)",
-                }}
-                initial={{ width: 0 }}
-                whileInView={{ width: `${r.w * 100}%` }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.9,
-                  ease: EASE,
-                  delay: 0.15 + i * 0.12,
-                }}
-              />
-            </span>
-            <span className="mono hidden text-right text-[11.5px] text-text-3 sm:block">{r.where}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line bg-black/40 px-4 py-3">
-        <span className="mono text-[12px] text-text-3">what the chain stores</span>
-        <Cipher seed={h} length={22} className="text-[12px]" />
-      </div>
-    </div>
-  );
-}
-
 function VoteCard() {
   const [view, setView] = useState<"public" | "signer">("public");
   const [handles] = useState(() => [randomHandle(), randomHandle(), randomHandle(), randomHandle()]);
@@ -248,79 +202,6 @@ function VoteCard() {
   );
 }
 
-function Cube({ x, h, label, sub, accent, delay }: { x: number; h: number; label: string; sub: string; accent?: boolean; delay: number }) {
-  const hw = 30;
-  const q = hw * 0.5;
-  const by = 200;
-  const top = by - h;
-  const T0 = `${x},${top - 2 * q}`,
-    T1 = `${x + hw},${top - q}`,
-    T2 = `${x},${top}`,
-    T3 = `${x - hw},${top - q}`;
-  const B = `${x},${by}`,
-    BL = `${x - hw},${by - q}`,
-    BR = `${x + hw},${by - q}`;
-  const fillTop = accent ? "url(#cube-accent)" : "rgba(255,255,255,0.16)";
-  const fillL = accent ? "color-mix(in srgb, var(--color-accent) 70%, black)" : "rgba(255,255,255,0.07)";
-  const fillR = accent ? "color-mix(in srgb, var(--color-accent-2) 55%, black)" : "rgba(255,255,255,0.04)";
-  return (
-    <g>
-      <motion.g
-        style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
-        initial={{ scaleY: 0.08, opacity: 0 }}
-        whileInView={{ scaleY: 1, opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.9, ease: EASE, delay }}
-      >
-        <polygon points={`${T3} ${T2} ${B} ${BL}`} fill={fillL} stroke="rgba(255,255,255,0.08)" />
-        <polygon points={`${T2} ${T1} ${BR} ${B}`} fill={fillR} stroke="rgba(255,255,255,0.08)" />
-        <polygon points={`${T0} ${T1} ${T2} ${T3}`} fill={fillTop} stroke="rgba(255,255,255,0.12)" />
-      </motion.g>
-      <text x={x} y={232} textAnchor="middle" className="mono" fontSize="12" fill={accent ? "var(--color-accent)" : "var(--color-text-2)"}>
-        {label}
-      </text>
-      <text x={x} y={250} textAnchor="middle" className="mono" fontSize="10.5" fill="var(--color-text-3)">
-        {sub}
-      </text>
-    </g>
-  );
-}
-
-function BitCard() {
-  const cols = [
-    { label: "ana", sub: "sealed", h: 70 },
-    { label: "ben", sub: "sealed", h: 70 },
-    { label: "chen", sub: "sealed", h: 70 },
-    { label: "sum", sub: "sealed", h: 118 },
-    { label: "≥ 2 ?", sub: "public", h: 150, accent: true },
-  ];
-  return (
-    <div className="card p-5 text-left md:p-7">
-      <div className="flex items-center justify-between">
-        <TypeIn text="what the count reveals" className="mono text-[12px] text-text-2" />
-        <span className="mono text-[12px] text-text-1">1 bit</span>
-      </div>
-      <svg
-        viewBox="0 0 520 260"
-        className="mt-4 w-full"
-        role="img"
-        aria-label="Three sealed votes are added and compared with the threshold while encrypted. Only the yes or no answer is made public."
-      >
-        <defs>
-          <linearGradient id="cube-accent" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--color-accent-2)" />
-            <stop offset="1" stopColor="var(--color-accent)" />
-          </linearGradient>
-        </defs>
-        <line x1="20" x2="500" y1="214" y2="214" stroke="rgba(255,255,255,0.08)" />
-        {cols.map((c, i) => (
-          <Cube key={c.label} x={60 + i * 100} h={c.h} label={c.label} sub={c.sub} accent={c.accent} delay={0.1 + i * 0.1} />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
 function Features() {
   return (
     <section id="how-it-works" className="scroll-mt-24 border-b border-line pt-16 md:pt-20" aria-labelledby="how-title">
@@ -335,7 +216,7 @@ function Features() {
           n="01"
           title="Seal the amount"
           body="A signer types the payment and the browser encrypts it before anything is sent. The chain keeps a handle, never the number."
-          card={<SealCard />}
+          card={<SealFlow />}
         />
         <FeatureRow
           n="02"
@@ -348,7 +229,7 @@ function Features() {
           n="03"
           title="One bit comes out"
           body="When everyone has voted or the deadline passes, the contract adds the votes and checks the threshold on ciphertext. Zama's key network opens only the yes or no, with a proof the contract verifies. If it passed, the sealed amount is paid."
-          card={<BitCard />}
+          card={<SealedCount />}
         />
       </div>
     </section>
@@ -693,10 +574,10 @@ const MODES = [
   {
     id: "live",
     to: "/app",
-    name: "Try it live",
+    name: "Councils, live",
     where: "start here",
-    points: ["Your wallet on BSC testnet", "About 3 minutes, you sign 3 times", "Test tokens only, no real money"],
-    cta: "Try it live",
+    points: ["Your wallet on BSC testnet", "A test council in one click", "You sign 3 times, test tokens only"],
+    cta: "Open the app",
     main: true,
   },
   {
@@ -710,10 +591,10 @@ const MODES = [
   {
     id: "preview",
     to: "/app?mode=preview",
-    name: "Preview",
+    name: "Sandbox",
     where: "no wallet",
     points: ["Runs in your browser", "Encryption is simulated", "Nothing goes on chain"],
-    cta: "Open preview",
+    cta: "Open the sandbox",
   },
 ];
 
@@ -725,7 +606,7 @@ function Try({ tableRef }: { tableRef: React.RefObject<CouncilTableHandle | null
           tag="try it"
           id="try-title"
           parts={[{ text: "Cast the votes " }, { text: "yourself", serif: true }, { text: "." }]}
-          body="This council runs in the page as a simulated Preview. Vote for Ana, Ben and Chen, then count. To do it for real on BSC testnet, try it live with your wallet."
+          body="This council runs in the page, simulated. Vote for Ana, Ben and Chen, then count. To do it for real on BSC testnet, open the app with your wallet."
         />
         <Reveal className="mt-12 md:mt-16">
           <CouncilTable ref={tableRef} />
@@ -775,9 +656,9 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
   {
     h: "Product",
     l: [
-      { to: "/app", t: "Try it live" },
-      { to: "/app?mode=council", t: "Your councils" },
+      { to: "/app", t: "Open the app" },
       { to: "/app?mode=replay", t: "Watch a recorded run" },
+      { to: "/app?mode=preview", t: "Sandbox, no wallet" },
     ],
   },
   {
@@ -811,7 +692,7 @@ function Footer() {
               A confidential multisig on BNB Chain. Signers decide together, each vote stays sealed, and only the result is public.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["BSC testnet", "Zama fhEVM", "ERC-7984"].map((b) => (
+              {["BSC testnet", "Zama FHEVM", "ERC-7984"].map((b) => (
                 <span key={b} className="rounded-full border border-line-strong px-3 py-1 text-[12px] text-text-2">
                   {b}
                 </span>
@@ -860,7 +741,7 @@ function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-line pt-6 text-[13px] text-text-3 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Conclave. Built for the BNB Privacy Hackathon, Zama track.</p>
+          <p>© 2026 Conclave. MIT licensed. Built for the BNB Privacy Hackathon, Zama track.</p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="flex items-center gap-2">
               <span className="status-dot" aria-hidden /> {PROOF.contractTests.passing} contract tests passing
