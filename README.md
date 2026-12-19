@@ -53,7 +53,7 @@
 | Payout token | Zama's cUSDCMock, ERC-7984, 6 decimals, [`0xbD875FBC…2CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 | Underlying test USDC | [`0xF468c93b…1ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC), open `mint` for testing |
 | Compiler | Solidity `0.8.28`, EVM `cancun`, optimizer 200 runs, `@fhevm/solidity` `0.14.9` |
-| Source verification | Not yet verified on BscScan; the source is in [`contracts/contracts/`](contracts/contracts/) |
+| Source verification | Verified on BscScan: [factory](https://testnet.bscscan.com/address/0xc694C672a1d4cFC3EEeaA23979f75B1941a369DF#code) and [demo council](https://testnet.bscscan.com/address/0x08eaDCe87f5CFb03349773Eb869360147DAac576#code). Councils made by the factory match the same source |
 | Record | [`contracts/deployments/bscTestnet.json`](contracts/deployments/bscTestnet.json) |
 
 ## The story
@@ -289,14 +289,13 @@ The 3D scene in the landing hero was rendered in Blender for this project.
 - 2 to 7 signers per council. Members and the rule are fixed once a council is created.
 - One token, cUSDC. One vote per signer, and a vote cannot be changed.
 - In a small council, the result plus who voted can hint at individual votes.
-- Not audited, and the contracts are not yet verified on BscScan.
+- Not audited.
 
 **Before mainnet**
 
 - An independent audit of `Conclave.sol`.
 - A real confidential stablecoin in place of the test cUSDC mock.
 - A relayer setup for production traffic, which may need an API key kept off the client.
-- Source verification on the block explorer.
 - A decision on small councils, where the result can hint at individual votes.
 
 ## Built for
