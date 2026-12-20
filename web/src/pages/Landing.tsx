@@ -391,7 +391,7 @@ function RunGrid() {
     <div>
       <div className="space-y-2.5">
         {GROUPS.map((g) => (
-          <div key={g.label} className="grid grid-cols-[48px_1fr] items-center gap-3">
+          <div key={g.label} className="grid grid-cols-[40px_1fr] items-center gap-2.5 sm:grid-cols-[48px_1fr] sm:gap-3">
             <span className="mono text-[11.5px] text-text-3">{g.label}</span>
             <ul className="flex flex-wrap gap-1.5">
               {replay.txs.slice(g.from, g.to).map((t, j) => {
@@ -409,7 +409,7 @@ function RunGrid() {
                       onFocus={() => setHover(i)}
                       onMouseLeave={() => setHover(null)}
                       onBlur={() => setHover(null)}
-                      className={`block h-7 w-10 rounded-[6px] border transition-[background-color,border-color] duration-150 md:w-12 ${
+                      className={`block h-7 w-8 rounded-[6px] border sm:w-10 transition-[background-color,border-color] duration-150 md:w-12 ${
                         passed
                           ? "border-transparent bg-gradient-to-br from-accent-2 to-accent"
                           : key
@@ -684,13 +684,13 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
   {
     h: "Learn",
     l: [
-      { href: PITCH_URL, t: "Pitch video", ext: true },
-      { href: THREAD_URL, t: "Read the thread", ext: true },
       { href: "#how-it-works", t: "How it works" },
       { href: "#what-leaks", t: "What stays private" },
+      { href: "#proof", t: "Proof" },
       { href: "#pricing", t: "Pricing, coming soon" },
       { href: "#faq", t: "FAQ" },
-      { href: "#proof", t: "Proof" },
+      { href: PITCH_URL, t: "Pitch video", ext: true },
+      { href: THREAD_URL, t: "Read the thread", ext: true },
     ],
   },
   {

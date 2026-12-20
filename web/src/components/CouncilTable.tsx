@@ -166,7 +166,8 @@ export const CouncilTable = forwardRef<CouncilTableHandle, { compact?: boolean }
                 <div className="min-w-0 bg-[#0c0c0d] p-3">
                   <dt className="text-[11.5px] text-text-3">Rule</dt>
                   <dd className="mt-1 truncate text-[13px] text-text-1">
-                    {council.threshold} of {council.signers.length} approve
+                    {council.threshold} of {council.signers.length}
+                    <span className="hidden sm:inline"> approve</span>
                   </dd>
                 </div>
               </dl>

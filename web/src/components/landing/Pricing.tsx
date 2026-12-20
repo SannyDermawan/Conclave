@@ -54,13 +54,13 @@ export function Pricing() {
           body="Today Conclave is free on BSC testnet. After an audit and Zama's launch on BSC mainnet, hosted plans will cover Zama fees and gas for you. Prices are proposals and may change."
         />
 
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-5">
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-6 xl:grid-cols-5">
           {PLANS.map((p, i) => (
             <Reveal
               as="li"
               key={p.name}
               delay={i * 0.05}
-              className={`card flex flex-col p-6 ${p.main ? "border-white/20 bg-white/[0.06]" : ""}`}
+              className={`card flex flex-col p-6 lg:col-span-2 xl:col-span-1 ${i === 3 ? "lg:col-start-2 xl:col-start-auto" : ""} ${p.main ? "border-white/20 bg-white/[0.06]" : ""}`}
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[17px] font-medium tracking-[-0.3px]">{p.name}</p>

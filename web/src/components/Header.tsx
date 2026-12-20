@@ -219,7 +219,7 @@ export function Header({ variant = "landing" }: { variant?: "landing" | "app" })
                     linkRefs.current[id] = el;
                   }}
                   aria-current={active ? "true" : undefined}
-                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] transition-colors duration-300 xl:px-4 xl:text-[13.5px] ${
+                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] transition-colors duration-300 [text-shadow:0_0_14px_rgba(0,0,0,0.95)] xl:px-4 xl:text-[13.5px] ${
                     active ? "font-medium text-black" : "text-text-2 hover:text-text-1"
                   }`}
                 >

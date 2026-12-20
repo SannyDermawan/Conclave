@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 // Councils: the live product on BSC testnet. A list of your councils, a council dashboard with
 // its proposals, and a test council you can spin up with one wallet. Every action is a real transaction.
 import { AnimatePresence, motion } from "motion/react";
@@ -156,8 +157,8 @@ function Home({ onOpen }: { onOpen: (a: Address) => void }) {
               <p className="mx-auto mt-1 max-w-[440px] text-[13.5px] leading-[20px] text-text-2">
                 Create one with the wallets of the people who vote, or start a test council that is ready in about a minute.
               </p>
-              <button type="button" className="btn btn-primary btn-sm mt-4 h-10" onClick={() => setCreating(true)}>
-                New council
+              <button type="button" className="btn btn-secondary btn-sm mt-4 h-10" onClick={() => setCreating(true)}>
+                Create your first council
               </button>
             </div>
           )}
@@ -260,14 +261,21 @@ function ExploreCard() {
   return (
     <section className="card p-5">
       <h3 className="text-[14px] text-text-1">No wallet at hand?</h3>
-      <p className="mt-1 text-[13px] leading-[20px] text-text-2">Open the demo treasury to read a real council on chain, or use the sections on the left.</p>
-      <ul className="mt-3 space-y-2 text-[13px] text-text-2">
-        <li className="flex gap-2">
-          <CheckIcon width={13} height={13} className="mt-1 shrink-0 text-accent" /> Recorded run: every real transaction, replayed
-        </li>
-        <li className="flex gap-2">
-          <CheckIcon width={13} height={13} className="mt-1 shrink-0 text-accent" /> Sandbox: the same app, simulated in your browser
-        </li>
+      <p className="mt-1 text-[13px] leading-[20px] text-text-2">Open the demo treasury to read a real council on chain, or try one of these.</p>
+      <ul className="mt-3 space-y-1 text-[13px]">
+        {[
+          { to: "/app?mode=replay", t: "Recorded run", d: "every real transaction, replayed" },
+          { to: "/app?mode=preview", t: "Sandbox", d: "the same app, simulated in your browser" },
+        ].map((x) => (
+          <li key={x.to}>
+            <Link to={x.to} className="group -mx-2 flex items-start gap-2 rounded-[8px] px-2 py-1.5 text-text-2 transition-colors hover:bg-white/[0.04] hover:text-text-1">
+              <CheckIcon width={13} height={13} className="mt-1 shrink-0 text-accent" />
+              <span>
+                <span className="text-text-1">{x.t}:</span> {x.d}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );

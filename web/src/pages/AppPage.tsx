@@ -5,7 +5,7 @@ import { ChainStrip, HERO_SIGNERS } from "../components/CouncilTable";
 import { CheckIcon, CrossIcon, EnvelopeIcon, EyeIcon, LockIcon } from "../components/icons";
 import { Smoke } from "../components/Smoke";
 import { ReplayView } from "../components/ReplayView";
-import { AppShell, type Section } from "../components/app/AppShell";
+import { AppShell, Spinner, type Section } from "../components/app/AppShell";
 import { Councils } from "../components/app/Councils";
 import { WalletProvider } from "../lib/wallet";
 import { getAddress, isAddress, type Address } from "viem";
@@ -95,6 +95,7 @@ function useSimulatedTx() {
         setStatus("confirmed");
       }, steps.length * 450)
     );
+    timers.current.push(window.setTimeout(() => setStatus(null), steps.length * 450 + 4000));
   };
   return { status, label, run, busy: status !== null && status !== "confirmed" && status !== "failed" };
 }
@@ -113,7 +114,7 @@ function PreviewView() {
   return (
     <>
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="tag-box">preview / simulated, nothing sent on chain</span>
@@ -144,7 +145,7 @@ function PreviewView() {
 
         <TxBanner status={tx.status} label={tx.label} />
 
-        <div className="mt-3 grid gap-4 lg:grid-cols-12">
+        <div className="mt-8 grid gap-4 lg:grid-cols-12">
           {/* Left column */}
           <div className="min-w-0 space-y-4 lg:col-span-4">
             <section className="card p-5" aria-labelledby="balance-title">
@@ -265,22 +266,39 @@ function StageChip({ p }: { p: Proposal }) {
   return <span className="chip shrink-0">{text}</span>;
 }
 
+/** A simulated transaction shows in the same corner, and the same style, as a real one in the live app. */
 function TxBanner({ status, label }: { status: TxStatus | null; label: string }) {
   return (
-    <div className="mt-5 min-h-[44px]" role="status" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex justify-end sm:inset-x-auto sm:right-5 sm:bottom-5" role="status" aria-live="polite">
       <AnimatePresence>
         {status && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }}
+            key={label}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-line bg-surface-1 px-4 py-3 text-[14px]"
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.24, ease: EASE }}
+            className="pointer-events-auto flex w-full items-start gap-3 rounded-[14px] border border-line-strong bg-surface-2 px-4 py-3 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)] sm:w-[340px]"
           >
-            <span className="text-text-1">{label}</span>
-            <span className="text-text-3">·</span>
-            <span className={status === "failed" ? "text-danger" : status === "confirmed" ? "text-text-1" : "text-text-2"}>{TX_LABEL[status]}</span>
-            <span className="text-[12.5px] text-text-3">simulated</span>
+            <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center">
+              {status === "confirmed" ? (
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-accent/15 text-accent">
+                  <CheckIcon width={12} height={12} />
+                </span>
+              ) : status === "failed" ? (
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-danger/15 text-danger">
+                  <CrossIcon width={11} height={11} />
+                </span>
+              ) : (
+                <Spinner />
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] leading-[20px] text-text-1">{label}</span>
+              <span className={`block text-[12.5px] leading-[18px] ${status === "failed" ? "text-danger" : "text-text-2"}`}>
+                {TX_LABEL[status]} · simulated, nothing sent on chain
+              </span>
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

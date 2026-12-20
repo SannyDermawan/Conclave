@@ -116,8 +116,10 @@ export function ReplayView() {
           <span className="tag-box">replay / bsc testnet</span>
           <h1 className="app-title mt-4">Demo <span className="serif">treasury</span>.</h1>
           <p className="mt-1 text-[15px] text-text-2">
-            2 of 3 signers must approve · cUSDC · recorded{" "}
-            {recorded.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+            2 of 3 signers must approve · cUSDC ·{" "}
+            <span className="whitespace-nowrap">
+              recorded {recorded.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+            </span>
           </p>
         </div>
         <a
@@ -134,7 +136,7 @@ export function ReplayView() {
         {/* Steps */}
         <section className="card min-w-0 self-start p-2 lg:col-span-5" aria-labelledby="steps-title">
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-3">
-            <h2 id="steps-title" className="text-[14px] text-text-2">
+            <h2 id="steps-title" className="whitespace-nowrap text-[14px] text-text-2">
               {STEPS.filter((s) => s.kind === "tx").length} transactions, in order
             </h2>
             <div className="flex items-center gap-1">
@@ -147,7 +149,7 @@ export function ReplayView() {
                   setPlaying(true);
                 }}
               >
-                {playing ? "Pause" : at >= STEPS.length ? "Play from start" : "Play"}
+                {playing ? "Pause" : at >= STEPS.length ? "Replay" : "Play"}
               </button>
               <button type="button" className="btn btn-ghost btn-sm h-9" aria-label="Back to start" onClick={() => (setPlaying(false), setAt(0))}>
                 <ResetIcon />

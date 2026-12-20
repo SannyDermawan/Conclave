@@ -88,7 +88,7 @@ export function Faq() {
           tag="faq"
           id="faq-title"
           parts={[{ text: "Questions, " }, { text: "answered", serif: true }, { text: "." }]}
-          body="The short answers a judge usually asks for, checked against the contract."
+          body="Short answers about privacy, timing and cost, each checked against the contract."
         />
         <Reveal className="mx-auto mt-12 max-w-[880px] md:mt-16">
           <ul className="card divide-y divide-line overflow-hidden p-0">
