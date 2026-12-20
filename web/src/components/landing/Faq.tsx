@@ -63,6 +63,15 @@ const ITEMS: Item[] = [
     a: "In a regular multisig every approval, and the amount, is public as it lands, so the last signer can see how the others voted. Here no signer can see another's vote or the running count, and outsiders can't see the amount. Only the outcome is made public.",
   },
   {
+    q: "Will Conclave cost money?",
+    a: (
+      <>
+        Not today: everything on BSC testnet is free. After mainnet the contracts stay free and open source, and hosted plans from $19 a month per
+        council would cover Zama fees and gas. Plans are coming soon and prices may change; see <a href="#pricing">Pricing</a>.
+      </>
+    ),
+  },
+  {
     q: "Is it on mainnet?",
     a: "No. It runs on BSC testnet with test tokens only, is not audited, and moves no real money. Going to mainnet would need an independent audit, a real confidential stablecoin in place of the test cUSDC, and a production relayer setup.",
   },

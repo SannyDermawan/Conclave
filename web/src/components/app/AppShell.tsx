@@ -41,6 +41,13 @@ export function AppShell({ section, onSection, title, children }: { section: Sec
           ))}
         </nav>
         <div className="mt-auto space-y-2">
+          <Link
+            to="/#pricing"
+            className="flex items-center justify-between rounded-[12px] border border-line px-3 py-2.5 text-[12.5px] text-text-2 transition-colors hover:text-text-1"
+          >
+            Plans and pricing
+            <span className="rounded-full border border-line-strong px-2 py-0.5 text-[10.5px] uppercase tracking-[0.06em] text-text-2">Soon</span>
+          </Link>
           <NetworkCard />
           <div className="flex items-center gap-1 px-1">
             <a className="btn btn-ghost btn-sm h-8 px-2.5 text-[12.5px]" href={REPO_URL} target="_blank" rel="noreferrer">

@@ -9,6 +9,7 @@ import { CheckIcon, EnvelopeIcon, EyeIcon, GitHubIcon, LockIcon } from "../compo
 import { LightStream } from "../components/LightStream";
 import { SealedCount, SealFlow } from "../components/landing/HowVisuals";
 import { Faq } from "../components/landing/Faq";
+import { Pricing } from "../components/landing/Pricing";
 import { CountUp, EASE, Reveal, Scramble, SectionHead, TypeIn, WordReveal } from "../components/Reveal";
 import { EXPLORER, PITCH_URL, PROOF, REPO_URL, THREAD_URL } from "../data/site";
 import replay from "../data/replay.bscTestnet.json";
@@ -33,6 +34,7 @@ export default function Landing() {
           <WhatLeaks />
           <ProofBento />
           <Try tableRef={tableRef} />
+          <Pricing />
           <Faq />
         </main>
         <Footer />
@@ -686,6 +688,7 @@ const FOOTER_COLS: { h: string; l: { t: string; to?: string; href?: string; ext?
       { href: THREAD_URL, t: "Read the thread", ext: true },
       { href: "#how-it-works", t: "How it works" },
       { href: "#what-leaks", t: "What stays private" },
+      { href: "#pricing", t: "Pricing, coming soon" },
       { href: "#faq", t: "FAQ" },
       { href: "#proof", t: "Proof" },
     ],

@@ -7,7 +7,13 @@ const AppPage = lazy(() => import("./pages/AppPage"));
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Coming from /app with a link like /#pricing: wait for the landing to render, then go to the section.
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
   }, [pathname, hash]);
   return null;
 }

@@ -54,6 +54,14 @@ function ProofIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+function PriceIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M8.6 1.8H13a1.2 1.2 0 0 1 1.2 1.2v4.4L7.6 14a1.2 1.2 0 0 1-1.7 0L2 10.1a1.2 1.2 0 0 1 0-1.7Z" />
+      <circle cx="10.9" cy="5.1" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 function FaqIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
@@ -87,6 +95,7 @@ const LANDING_LINKS: NavLink[] = [
   { href: "#what-leaks", label: "What leaks", Icon: SealIcon },
   { href: "#proof", label: "Proof", Icon: ProofIcon },
   { href: "#try", label: "Try it", Icon: TryIcon },
+  { href: "#pricing", label: "Pricing", Icon: PriceIcon },
   { href: "#faq", label: "FAQ", Icon: FaqIcon },
 ];
 const APP_LINKS: NavLink[] = [

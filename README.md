@@ -20,6 +20,8 @@
     &nbsp;|&nbsp;
     <a href="#what-leaks"><strong>What leaks</strong></a>
     &nbsp;|&nbsp;
+    <a href="#business-model-and-go-to-market"><strong>Business model</strong></a>
+    &nbsp;|&nbsp;
     <a href="docs/RESEARCH.md"><strong>Research notes</strong></a>
   </p>
   <p>
@@ -293,6 +295,39 @@ The contract tests cover:
 | [`DESIGN.md`](DESIGN.md) | Design system and screen specs |
 
 The 3D scene in the landing hero was rendered in Blender for this project.
+
+## Business model and go-to-market
+
+Conclave is free on BSC testnet today, with no users or revenue yet. The plan below is a proposal; the plans are **coming soon** and nothing is for sale.
+
+**Who it is for.** Small groups that approve stablecoin payments together and are hurt when votes or amounts are public:
+
+1. Grant committees and ecosystem councils on BNB Chain, where a visible Reject damages relationships.
+2. Crypto-native startups and Web3 teams, whose salaries and vendor rates are readable by anyone today.
+3. Investment clubs, small DAOs and family offices that hold stablecoins.
+
+**How it makes money.** The contracts stay open source (MIT) and free to deploy. Revenue would come from a hosted plan per council that covers Zama protocol fees and BSC gas up to a monthly cap.
+
+| Plan | Proposed price (USD) | Includes |
+| --- | --- | --- |
+| Community | Free | Open-source contracts and app, 1 council, signers pay their own gas and Zama fees |
+| Starter | $19 per council per month | Up to 5 signers, 10 proposals a month with fees covered, notifications |
+| Team | $49 per council per month | Up to 7 signers, 30 proposals a month with fees covered, address book, accounting export |
+| Organization | $199 per month | Up to 10 councils, payroll batches, read-only auditor access |
+| Enterprise | Custom | Dedicated relayer, uptime commitment, compliance controls |
+
+For comparison, Squads Business is $49 a month and Safe Pro starts at €189 a month; neither hides votes or amounts.
+
+**Unit cost.** Zama charges per encrypted input and per decryption, not for FHE compute. A 2 of 3 proposal uses 4 encrypted inputs (the amount and 3 votes) and about 4 decryptions, which comes to roughly $0.03 to $2.40 at the initial fee ranges in Zama's litepaper. At the high end, the covered proposals would cost more than the plan price, so final prices wait for measured mainnet costs and Zama's discounted developer plans.
+
+**Go-to-market.**
+
+1. **Hackathon (now to Jan 16, 2027).** Line up design partners from the BNB and Zama builder communities.
+2. **Testnet pilots.** 5 to 10 councils, free, while applying to BNB Chain Grants and MVB and scoping an audit.
+3. **Guarded mainnet beta.** Once the audit is done, Zama is live on BSC mainnet (planned for 2027) and a confidential stablecoin is available, with a cap per council.
+4. **General availability.** Open all plans; integrate with wallets and custodians on BNB Chain.
+
+**What we track.** Proposals finalized per month (the north star), active councils, vote completion and protocol cost per proposal. Treasury value stays encrypted by design, so we count decisions, not dollars.
 
 ## Constraints and roadmap
 
